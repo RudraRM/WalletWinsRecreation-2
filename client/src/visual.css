@@ -158,7 +158,7 @@ body{font-family:var(--font-sans);letter-spacing:-.015em}
 .metric:first-child{background:linear-gradient(125deg,#235545,#0c352c);color:var(--lime);border-color:transparent}
 .metric:first-child .text-muted-foreground{color:#e0eee7}
 .metric:first-child svg{color:var(--lime)}
-.workspace .metric>div{padding:26px}
+.workspace .shadcn-card.metric>div{padding:26px}
 [data-testid=dropzone-statement]{min-height:300px;background:hsl(var(--accent)/.42);border-color:hsl(var(--ring)/.38);border-radius:18px}
 [data-testid=dropzone-statement]:hover,[data-testid=dropzone-statement][data-drag=true]{background:var(--tint);border-color:var(--leaf)}
 [data-testid=dropzone-statement] span:last-child{border-radius:30px;padding:12px 25px}
@@ -213,7 +213,7 @@ input,button[role=combobox]{border-radius:11px!important}
   .login-panel{max-width:480px;min-height:70vh}
   .login-panel .card-stage{display:none}
   .workspace{padding-top:26px}
-  .workspace .metric>div{padding:20px}
+  .workspace .shadcn-card.metric>div{padding:20px}
   .account-email{max-width:150px}
 }
 @media(max-width:560px){
@@ -231,4 +231,24 @@ input,button[role=combobox]{border-radius:11px!important}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::after,*::before{transition-duration:0s!important;animation-duration:0s!important}
+}
+
+.pair{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
+.pair .grid{grid-template-columns:minmax(0,1fr)}
+.pair [data-testid=chart-rewards-by-card]{height:300px}
+.pair [data-testid^=card-credit]{max-width:390px;margin:auto}
+.pair .shadcn-card{min-width:0}
+@media(max-width:860px){
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .pair [data-testid=chart-rewards-by-card]{height:210px}
+}
+@media(max-width:640px){
+  .review-line{grid-template-columns:minmax(0,1fr) auto}
+  .review-line [role=combobox]{grid-column:1/-1;grid-row:2;width:100%}
+  [data-testid^=card-statement] .grid-cols-3{gap:6px}
+  [data-testid^=card-statement] .grid-cols-3>div{padding:8px;overflow-wrap:anywhere}
+  [data-testid^=card-statement] .grid-cols-3 p{font-size:14px}
+  [data-testid^=button-category]{padding:10px 2px;gap:6px}
+  [data-testid^=button-category] .mr-3{margin-right:3px}
+  [data-testid=where-to-optimize]{padding:14px}
 }

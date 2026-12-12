@@ -22,6 +22,10 @@ try {
     };
     await page.goto("/");
     await page.getByTestId("text-hero-heading").waitFor();
+    await page.getByTestId("button-sign-in").click();
+    await page.waitForURL("**/login");
+    await page.goto("/");
+    await page.getByTestId("text-hero-heading").waitFor();
     await page.evaluate(() => Promise.all([document.fonts.load("700 16px Manrope"), document.fonts.load("italic 32px Instrument")]));
     await capture("home");
     await page.getByRole("button", {name:"Travel"}).click();
@@ -34,6 +38,7 @@ try {
     await capture("login");
     await page.getByText("Continue as Test User").click();
     await page.waitForURL("**/onboard");
+    await page.reload();
     await page.getByTestId("dropzone-statement").waitFor();
     await capture("upload");
     await page.getByTestId("input-statement-file").setInputFiles({
@@ -49,6 +54,8 @@ try {
     await capture("dashboard");
     await page.getByRole("link", { name:"Statements", exact:true }).click();
     await page.getByText("Spending by card", {exact:true}).waitFor();
+    await page.getByTestId("button-category-travel").first().click();
+    await page.getByText("Delta", { exact:true }).first().waitFor();
     await capture("statements");
     await page.getByRole("button", {name:"Sign Out"}).click();
     await page.getByTestId("button-sign-in").waitFor();

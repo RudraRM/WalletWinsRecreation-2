@@ -267,7 +267,7 @@ export default function Onboard() {
               <CardContent>
                 <div className="max-h-[28rem] space-y-2 overflow-y-auto pr-1">
                   {transactions.map((transaction, index) => (
-                    <div className="grid grid-cols-[1fr_auto_auto] items-center gap-3 rounded-lg border p-3" key={transaction.id}>
+                    <div className="review-line grid grid-cols-[1fr_auto_auto] items-center gap-3 rounded-lg border p-3" key={transaction.id}>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-medium">{transaction.merchant}</p>
                         <p className="mt-0.5 text-xs text-muted-foreground">{new Date(`${transaction.date}T12:00:00`).toLocaleDateString()}</p>
@@ -288,7 +288,7 @@ export default function Onboard() {
               </CardContent>
             </Card>
 
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <Button variant="outline" onClick={() => setStep("upload")}><ArrowLeft className="h-4 w-4" /> Back</Button>
               <Button className="flex-1" disabled={!canImport || importMutation.isPending} onClick={() => importMutation.mutate()} data-testid="button-submit-import">
                 {importMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Importing statement...</> : <>Import {transactions.length} purchases <ArrowRight className="h-4 w-4" /></>}

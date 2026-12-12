@@ -79,6 +79,7 @@ function CategoryRow({
     <div>
       <button
         onClick={onToggle}
+        aria-expanded={isExpanded}
         className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-left hover-elevate active-elevate-2"
         data-testid={`button-category-${breakdown.category.toLowerCase().replace(/\s+/g, "-")}`}
       >
@@ -87,7 +88,7 @@ function CategoryRow({
         ) : (
           <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
         )}
-        <span className="text-sm font-medium flex-1">{breakdown.category}</span>
+        <span className="text-sm font-medium min-w-0 break-words flex-1">{breakdown.category}</span>
         <span className="text-xs text-muted-foreground mr-3">
           {breakdown.rewardRate}%
         </span>
@@ -141,7 +142,7 @@ function StatementCard({
   const spendBarWidth = maxSpend > 0 ? (statement.totalSpend / maxSpend) * 100 : 0;
 
   const gradientColors: Record<string, { from: string; to: string; accent: string }> = {
-    blue: { from: "from-emerald-600", to: "to-teal-900", accent: "#117258" },
+    blue: { from: "from-emerald-600", to: "to-teal-900", accent: "var(--leaf)" },
     emerald: { from: "from-emerald-500", to: "to-emerald-600", accent: "#10b981" },
     purple: { from: "from-purple-500", to: "to-purple-600", accent: "#8b5cf6" },
     amber: { from: "from-amber-500", to: "to-amber-600", accent: "#f59e0b" },
