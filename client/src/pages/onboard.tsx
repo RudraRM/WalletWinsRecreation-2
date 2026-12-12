@@ -145,7 +145,7 @@ export default function Onboard() {
           </h1>
           <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             {step === "upload"
-              ? "Your browser reads the file and sorts purchases by category. Use sample data in this shared workspace."
+              ? "Your browser reads the file and sorts purchases by category."
               : step === "review"
                 ? "Check the parsed purchases and set the earn rate for each category before saving."
                 : "Your imported purchases are now available in the dashboard."}

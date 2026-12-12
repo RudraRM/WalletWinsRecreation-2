@@ -34,9 +34,11 @@ try {
     await page.locator("html.dark").waitFor();
     await page.goto("/dashboard");
     await page.waitForURL("**/login");
-    await page.getByText("Continue as Test User").waitFor();
+    await page.getByLabel("Email").waitFor();
     await capture("login");
-    await page.getByText("Continue as Test User").click();
+    await page.getByLabel("Email").fill("test@example.com");
+    await page.getByLabel("Password").fill("fixture-password");
+    await page.getByRole("button", {name:"Sign in",exact:true}).click();
     await page.waitForURL("**/onboard");
     await page.reload();
     await page.getByTestId("dropzone-statement").waitFor();

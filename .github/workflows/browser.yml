@@ -2,6 +2,9 @@ name: Browser smoke test
 on: [push, pull_request]
 permissions:
   contents: read
+env:
+  SUPABASE_URL: http://127.0.0.1:54555
+  SUPABASE_PUBLISHABLE_KEY: sb_publishable_fixture
 jobs:
   browser:
     runs-on: ubuntu-latest
@@ -17,9 +20,10 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.55.1
       - name: Exercise the local development server in Chrome
         run: |
+          node tests/auth-fixture.mjs &
           npm run dev > "$RUNNER_TEMP/dev.log" 2>&1 &
           trap 'cat "$RUNNER_TEMP/dev.log"' EXIT
-          curl --retry 30 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:5173/api/cards
+          curl --retry 30 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:5173/api/auth/config
           node tests/browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()

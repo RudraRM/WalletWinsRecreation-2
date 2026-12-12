@@ -2,6 +2,9 @@ name: Check WalletWins
 on: [push, pull_request]
 permissions:
   contents: read
+env:
+  SUPABASE_URL: http://127.0.0.1:54555
+  SUPABASE_PUBLISHABLE_KEY: sb_publishable_fixture
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -18,19 +21,22 @@ jobs:
         shell: bash
         run: |
           set -eu
+          node tests/auth-fixture.mjs &
           start_server() {
             "$@" > "$RUNNER_TEMP/walletwins.log" 2>&1 &
             pid=$!
             for attempt in {1..60}; do
-              if curl -fsS localhost:5173/api/cards > /dev/null; then return; fi
+              if curl -fsS localhost:5173/api/auth/config > /dev/null; then return; fi
               sleep 1
             done
             cat "$RUNNER_TEMP/walletwins.log"
             exit 1
           }
           start_server npm run dev
-          curl -fsS -H 'Content-Type: application/json' -d '{"card":{"name":"Test"},"categoryRates":{"Dining":2},"transactions":[{"merchant":"Coffee Shop","category":"Dining","amount":10,"date":"2026-01-01"}]}' localhost:5173/api/statements/import | jq -e '.importedCount == 1'
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:5173/api/cards)" = 401
+          curl -fsS -H 'Authorization: Bearer account-a' -H 'Content-Type: application/json' -d '{"card":{"name":"Test"},"categoryRates":{"Dining":2},"transactions":[{"merchant":"Coffee Shop","category":"Dining","amount":10,"date":"2026-01-01"}]}' localhost:5173/api/statements/import | jq -e '.importedCount == 1'
           pkill -TERM -f '^.*node.*server/index.ts$' || true
           wait "$pid" || true
           start_server npm start
-          curl -fsS localhost:5173/api/dashboard/summary | jq -e '.totalCards == 1 and .monthlySpend == 10 and (.totalRewardsEarned - 0.2 | fabs) < 0.00001'
+          curl -fsS -H 'Authorization: Bearer account-b' localhost:5173/api/transactions | jq -e 'length == 0'
+          curl -fsS -H 'Authorization: Bearer account-a' localhost:5173/api/dashboard/summary | jq -e '.totalCards == 1 and .monthlySpend == 10 and (.totalRewardsEarned - 0.2 | fabs) < 0.00001'

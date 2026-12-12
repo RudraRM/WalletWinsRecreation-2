@@ -4,6 +4,7 @@ import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
 export const creditCards = pgTable("credit_cards", {
+  ownerId: text("owner_id"),
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   issuer: text("issuer").notNull(),
@@ -46,6 +47,7 @@ export const rewards = pgTable("rewards", {
 });
 
 export const insights = pgTable("insights", {
+  ownerId: text("owner_id"),
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   type: text("type").notNull(),
   title: text("title").notNull(),

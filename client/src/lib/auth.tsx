@@ -1,73 +1,68 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "wouter";
+import { useQueryClient } from "@tanstack/react-query";
+import { client } from "./supabase";
 
-export type AuthUser = { id: string; email: string; name?: string };
-
+type AuthUser = { id: string; email: string };
 interface AuthState {
   user: AuthUser | null;
+  configured: boolean;
   isAuthenticated: boolean;
-  signIn: (email?: string) => Promise<void>;
-  signOut: () => Promise<void>;
+  signIn(email: string, password: string, register: boolean): Promise<boolean>;
+  signOut(): Promise<void>;
 }
-
 const AuthContext = createContext<AuthState | null>(null);
-const sessionKey = "walletwins.mock-user.v1";
-
-// TODO: Replace with Supabase auth. This client-only session is for UI testing.
-function readSession(): AuthUser | null {
-  try {
-    const value = JSON.parse(localStorage.getItem(sessionKey) ?? "null");
-    if (value?.id !== "test-user" || typeof value.email !== "string" || !value.email.trim()) return null;
-    return { id: value.id, email: value.email };
-  } catch {
-    return null;
-  }
-}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(readSession);
-  const [, navigate] = useLocation();
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [configured, setConfigured] = useState(false);
+  const [ready, setReady] = useState(false);
   const cache = useQueryClient();
+  const [, navigate] = useLocation();
 
-  // TODO: Replace with Supabase auth session initialization and onAuthStateChange.
   useEffect(() => {
-    function sync(event: StorageEvent) {
-      if (event.key !== sessionKey && event.key !== null) return;
-      const next = readSession();
-      cache.clear();
-      if (!next && user) navigate("/", { replace: true });
-      setUser(next);
-    }
-    window.addEventListener("storage", sync);
-    return () => window.removeEventListener("storage", sync);
-  }, [cache, navigate, user]);
+    let stopped = false;
+    let unsubscribe = () => {};
+    let previous: string | undefined;
+    void client.then(api => {
+      if (stopped) return;
+      if (!api) return setReady(true);
+      setConfigured(true);
+      const { data } = api.auth.onAuthStateChange((_event, session) => {
+        const current = session?.user;
+        if (previous !== current?.id) cache.clear();
+        if (previous && !current) navigate("/", { replace: true });
+        previous = current?.id;
+        setUser(current ? { id: current.id, email: current.email ?? "" } : null);
+        setReady(true);
+      });
+      unsubscribe = () => data.subscription.unsubscribe();
+    });
+    return () => { stopped = true; unsubscribe(); };
+  }, [cache, navigate]);
 
-  async function signIn(email?: string) {
-    const next = { id: "test-user", email: email?.trim() || "test@example.com" };
-    localStorage.setItem(sessionKey, JSON.stringify(next));
-    setUser(next);
+  async function signIn(email: string, password: string, register: boolean) {
+    const api = await client;
+    if (!api) throw new Error("Supabase is unavailable.");
+    const result = register
+      ? await api.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + "/login" } })
+      : await api.auth.signInWithPassword({ email, password });
+    if (result.error) throw result.error;
+    return !!result.data.session;
   }
-
   async function signOut() {
-    try {
-      localStorage.removeItem(sessionKey);
-    } finally {
-      cache.clear();
-      navigate("/", { replace: true });
-      setUser(null);
-    }
+    const api = await client;
+    const result = await api?.auth.signOut({ scope: "local" });
+    if (result?.error) throw result.error;
   }
-
-  return (
-    <AuthContext.Provider value={{ user, isAuthenticated: !!user, signIn, signOut }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  if (!ready) return <p className="p-8 text-center">Loading WalletWins…</p>;
+  return <AuthContext.Provider value={{ user, configured, isAuthenticated: !!user, signIn, signOut }}>
+    <div key={user?.id ?? "guest"}>{children}</div>
+  </AuthContext.Provider>;
 }
 
 export function useAuth() {
-  const auth = useContext(AuthContext);
-  if (!auth) throw new Error("useAuth requires AuthProvider");
-  return auth;
+  const context = useContext(AuthContext);
+  if (!context) throw new Error("AuthProvider required");
+  return context;
 }
