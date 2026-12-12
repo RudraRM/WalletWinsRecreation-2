@@ -1,3 +1,4 @@
+import { isGuest as guestMode, startGuest, endGuest } from "./guest";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
@@ -7,6 +8,8 @@ type AuthUser = { id: string; email: string };
 interface AuthState {
   user: AuthUser | null;
   configured: boolean;
+  isGuest: boolean;
+  continueAsGuest(): void;
   isAuthenticated: boolean;
   signIn(email: string, password: string, register: boolean): Promise<boolean>;
   signOut(): Promise<void>;
@@ -14,6 +17,7 @@ interface AuthState {
 const AuthContext = createContext<AuthState | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const [guest, setGuest] = useState(guestMode);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [configured, setConfigured] = useState(false);
   const [ready, setReady] = useState(false);
@@ -50,14 +54,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (result.error) throw result.error;
     return !!result.data.session;
   }
+  function continueAsGuest() {
+    startGuest(); cache.clear(); setGuest(true); navigate("/onboard");
+  }
   async function signOut() {
+    if (guest) { endGuest(); cache.clear(); setGuest(false); navigate("/"); return; }
     const api = await client;
     const result = await api?.auth.signOut({ scope: "local" });
     if (result?.error) throw result.error;
   }
-  if (!ready) return <p className="p-8 text-center">Loading WalletWins…</p>;
-  return <AuthContext.Provider value={{ user, configured, isAuthenticated: !!user, signIn, signOut }}>
-    <div key={user?.id ?? "guest"}>{children}</div>
+  if (!ready && !guest) return <p className="p-8 text-center">Loading WalletWins…</p>;
+  return <AuthContext.Provider value={{ user: guest ? {id:"guest",email:"Guest session"} : user, configured, isGuest:guest, continueAsGuest, isAuthenticated: guest || !!user, signIn, signOut }}>
+    <div key={guest ? "temporary-guest" : user?.id ?? "signed-out"}>{children}</div>
   </AuthContext.Provider>;
 }
 

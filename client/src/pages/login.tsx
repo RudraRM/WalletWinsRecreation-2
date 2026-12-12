@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 
 export default function Login() {
-  const { isAuthenticated, signIn, configured } = useAuth();
+  const { isAuthenticated, signIn, configured, continueAsGuest } = useAuth();
   const [message, notify] = useState("");
   const [register, setRegister] = useState(false);
   const [pending, setPending] = useState(false);
@@ -41,6 +41,8 @@ export default function Login() {
           <p role="status">{message}</p>
           <button type="button" disabled={pending} className="text-sm underline" onClick={() => { setRegister(!register); notify(""); }}>{register ? "Already registered? Sign in" : "Create an account"}</button>
         </form> : <p className="my-6">Sign-in is unavailable. Check the Supabase settings and restart WalletWins.</p>}
+        <Button variant="outline" onClick={continueAsGuest} className="mb-3 w-full">Continue without signing in</Button>
+        <p className="mb-5 text-xs text-muted-foreground">Guest imports stay in this tab until you close it or end the guest session. They are never added to an account.</p>
         <Link className="text-sm font-medium hover:underline" href="/">Back to overview</Link>
       </motion.section>
       <CardArt />
