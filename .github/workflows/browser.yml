@@ -1,0 +1,29 @@
+name: Browser smoke test
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm install --no-save --package-lock=false playwright@1.55.1
+      - name: Exercise the local development server in Chrome
+        run: |
+          npm run dev > "$RUNNER_TEMP/dev.log" 2>&1 &
+          trap 'cat "$RUNNER_TEMP/dev.log"' EXIT
+          curl --retry 30 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:5173/api/cards
+          node tests/browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: WalletWins-previews
+          path: previews/
+          retention-days: 7

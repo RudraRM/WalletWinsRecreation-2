@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const browser = await chromium.launch({ channel: "chrome" });
+const errors = [];
+try {
+  for (const width of [1440, 390]) {
+    const page = await browser.newPage({
+      viewport: { width, height: 900 },
+      reducedMotion: width === 390 ? "reduce" : "no-preference",
+      baseURL: "http://127.0.0.1:5173",
+    });
+    page.on("pageerror", error => errors.push(error.message));
+    page.setDefaultTimeout(15000);
+    const capture = async name => {
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(750);
+      await page.screenshot({ path: "previews/" + width + "-" + name + ".png", fullPage: true });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(overflow <= 1, name + " has horizontal overflow: " + overflow);
+      console.log(width, name, "OK");
+    };
+    await page.goto("/");
+    await page.getByTestId("text-hero-heading").waitFor();
+    await page.evaluate(() => Promise.all([document.fonts.load("700 16px Manrope"), document.fonts.load("italic 32px Instrument")]));
+    await capture("home");
+    await page.getByRole("button", {name:"Travel"}).click();
+    await page.getByText("$6.50 more", { exact:false }).waitFor();
+    await page.getByTestId("button-theme-toggle").click();
+    await page.locator("html.dark").waitFor();
+    await page.goto("/dashboard");
+    await page.waitForURL("**/login");
+    await page.getByText("Continue as Test User").waitFor();
+    await capture("login");
+    await page.getByText("Continue as Test User").click();
+    await page.waitForURL("**/onboard");
+    await page.getByTestId("dropzone-statement").waitFor();
+    await capture("upload");
+    await page.getByTestId("input-statement-file").setInputFiles({
+      name: "sample.csv", mimeType: "text/csv",
+      buffer: Buffer.from("Date,Description,Amount\n01/02/2026,Whole Foods,140\n01/03/2026,Delta,290"),
+    });
+    await page.getByTestId("input-card-name").fill("Everyday " + width);
+    await capture("review");
+    await page.getByTestId("button-submit-import").click();
+    await page.getByTestId("button-go-dashboard").click();
+    await page.getByTestId("where-to-optimize").waitFor();
+    await page.getByRole("button", { name:"15%", exact:true }).click();
+    await capture("dashboard");
+    await page.getByRole("link", { name:"Statements", exact:true }).click();
+    await page.getByText("Spending by card", {exact:true}).waitFor();
+    await capture("statements");
+    await page.getByRole("button", {name:"Sign Out"}).click();
+    await page.getByTestId("button-sign-in").waitFor();
+    await page.close();
+  }
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}
