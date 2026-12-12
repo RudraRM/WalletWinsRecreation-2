@@ -1,3 +1,4 @@
+import { DashboardMotion } from "@/components/dashboard-motion";
 import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Brand } from "@/components/site-header";
@@ -77,14 +78,14 @@ export default function Dashboard() {
                 {tabs.map(name => <TabsTrigger key={name} value={name} className="rounded-lg px-1 py-3 text-xs sm:text-sm">{name}</TabsTrigger>)}
               </TabsList>
               <TabsContent value={tab} key={tab} className="mt-5">
-              <motion.div className="space-y-6" initial={{opacity:0,y:10}} animate={{opacity:1,y:0}}>
+              <DashboardMotion>
               {tab !== "Overview" && <h2 className="text-xl font-bold">{tab === "Spending" ? "Spending by category" : tab === "Rewards" ? "Rewards by card and purchase" : "Opportunities to review"}</h2>}
               {tab === "Spending" && <div className="grid gap-3 sm:grid-cols-3">
                 {Object.entries((transactions ?? []).reduce<Record<string,number>>((totals,t) => {
                   totals[t.category] = (totals[t.category] ?? 0) + t.amount;
                   return totals;
                 },Object.create(null))).sort((a,b)=>b[1]-a[1]).map(([category,total]) =>
-                  <div key={category} className="flex justify-between gap-2 rounded-xl border bg-card p-4 text-sm">{category}<strong>${total.toFixed(2)}</strong></div>)}
+                  <motion.div whileHover={reduceMotion ? undefined : {y:-3}} key={category} className="spending-tile flex justify-between gap-2 rounded-xl border bg-card p-4 text-sm">{category}<strong>${total.toFixed(2)}</strong></motion.div>)}
               </div>}
               {(tab === "Overview" || tab === "Optimize") && <>
             <MissedOpportunities transactions={transactions} cards={cards} isLoading={transactionsLoading || cardsLoading} />
@@ -99,7 +100,7 @@ export default function Dashboard() {
             {tab !== "Optimize" && <TransactionsSection transactions={transactions} cards={cards} isLoading={transactionsLoading || cardsLoading} />
             }
             {tab === "Overview" && <HowItWorks />}
-            </motion.div>
+            </DashboardMotion>
             </TabsContent>
             </Tabs>
           </>

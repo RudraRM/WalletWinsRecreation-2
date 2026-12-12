@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -105,7 +106,7 @@ export function TransactionsSection({ transactions, cards, isLoading, filterCard
             const missedAmount = hasMissedReward ? (tx.optimalRewards! - tx.rewardsEarned) : 0;
 
             return (
-              <div
+              <motion.div whileHover={{x:3}} whileTap={{scale:.995}}
                 key={tx.id}
                 className="flex items-center gap-3 p-2.5 rounded-lg hover-elevate"
                 data-testid={`row-transaction-${tx.id}`}
@@ -159,7 +160,7 @@ export function TransactionsSection({ transactions, cards, isLoading, filterCard
                     est. {formatCurrency(tx.rewardsEarned)}
                   </div>
                 </div>
-              </div>
+              </motion.div>
             );
           })}
         </div>
