@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Brand } from "@/components/site-header";
 import { RewardFocus } from "@/components/reward-focus";
 import { useQuery } from "@tanstack/react-query";
@@ -14,6 +16,8 @@ import { ArrowRight, FileText } from "lucide-react";
 import type { DashboardSummary, CreditCard, RewardCategory, Transaction } from "@shared/schema";
 
 export default function Dashboard() {
+  const [tab,setTab] = useState("Overview");
+  const tabs = ["Overview","Rewards","Optimize","Spending"];
   const reduceMotion = useReducedMotion();
   const { data: summary, isLoading: summaryLoading } = useQuery<DashboardSummary>({
     queryKey: ["/api/dashboard/summary"],
@@ -64,17 +68,40 @@ export default function Dashboard() {
           </div>
         ) : (
           <>
-            <SummaryCards summary={summary} isLoading={summaryLoading} />
+            <SummaryCards summary={summary} isLoading={summaryLoading} onSelect={value => {
+              setTab(value);
+              requestAnimationFrame(() => document.getElementById("dashboard-tabs")?.scrollIntoView({block:"start"}));
+            }} />
+            <Tabs value={tab} onValueChange={setTab} id="dashboard-tabs">
+              <TabsList aria-label="Dashboard views" className="grid h-auto grid-cols-4 rounded-xl">
+                {tabs.map(name => <TabsTrigger key={name} value={name} className="rounded-lg px-1 py-3 text-xs sm:text-sm">{name}</TabsTrigger>)}
+              </TabsList>
+              <TabsContent value={tab} key={tab} className="mt-5">
+              <motion.div className="space-y-6" initial={{opacity:0,y:10}} animate={{opacity:1,y:0}}>
+              {tab !== "Overview" && <h2 className="text-xl font-bold">{tab === "Spending" ? "Spending by category" : tab === "Rewards" ? "Rewards by card and purchase" : "Opportunities to review"}</h2>}
+              {tab === "Spending" && <div className="grid gap-3 sm:grid-cols-3">
+                {Object.entries((transactions ?? []).reduce<Record<string,number>>((totals,t) => {
+                  totals[t.category] = (totals[t.category] ?? 0) + t.amount;
+                  return totals;
+                },Object.create(null))).sort((a,b)=>b[1]-a[1]).map(([category,total]) =>
+                  <div key={category} className="flex justify-between gap-2 rounded-xl border bg-card p-4 text-sm">{category}<strong>${total.toFixed(2)}</strong></div>)}
+              </div>}
+              {(tab === "Overview" || tab === "Optimize") && <>
             <MissedOpportunities transactions={transactions} cards={cards} isLoading={transactionsLoading || cardsLoading} />
             {transactions?.length && cards?.length ? (
               <RewardFocus transactions={transactions} cards={cards} />
             ) : null}
-            <div className={cards?.length === 1 ? "pair" : "space-y-6"}>
+            </>}
+            {(tab === "Overview" || tab === "Rewards") && <div className={cards?.length === 1 ? "pair" : "space-y-6"}>
               <RewardChart cards={cards} isLoading={cardsLoading} />
               <CreditCardsSection cards={cards} categories={categories} isLoading={cardsLoading || categoriesLoading} />
-            </div>
-            <TransactionsSection transactions={transactions} cards={cards} isLoading={transactionsLoading || cardsLoading} />
-            <HowItWorks />
+            </div>}
+            {tab !== "Optimize" && <TransactionsSection transactions={transactions} cards={cards} isLoading={transactionsLoading || cardsLoading} />
+            }
+            {tab === "Overview" && <HowItWorks />}
+            </motion.div>
+            </TabsContent>
+            </Tabs>
           </>
         )}
       </motion.main>

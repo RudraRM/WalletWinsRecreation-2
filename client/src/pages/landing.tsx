@@ -70,7 +70,7 @@ export default function Landing() {
       </section>
       <section className="wrap benefits" id="features" aria-label="Features">
         {features.map(({icon: Icon, title, copy}, i) => (
-          <motion.article key={title} initial={{opacity:0,y:14}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.09}}>
+          <motion.article whileHover={{y:-5}} key={title} initial={{opacity:0,y:14}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{delay:i*.09}}>
             <span><Icon size={23} strokeWidth={1.8}/></span>
             <div><h2>{title}</h2><p>{copy}</p></div>
           </motion.article>
@@ -81,19 +81,19 @@ export default function Landing() {
           <div>
             <div className="eyebrow">How it works</div>
             <h2 className="display">From statement<br/>to <em>strategy.</em></h2>
-            {steps.map(([title,copy],i) => <div className="step" key={title}><span>0{i+1}</span><div><h3>{title}</h3><p>{copy}</p></div></div>)}
+            {steps.map(([title,copy],i) => <motion.div className="step" key={title} initial={{opacity:0,x:-18}} whileInView={{opacity:1,x:0}} viewport={{once:true}} transition={{delay:i*.09}}><span>0{i+1}</span><div><h3>{title}</h3><p>{copy}</p></div></motion.div>)}
           </div>
           <motion.div initial={{opacity:0,y:25}} whileInView={{opacity:1,y:0}} viewport={{once:true}} transition={{duration:.5}}><Comparison/></motion.div>
         </div>
       </section>
       <section id="faq" className="wrap split questions">
         <h2 className="display">Common <em>questions.</em></h2>
-        <div>{questions.map(([question,answer]) => <details key={question}><summary>{question}<Plus size={19}/></summary><p>{answer}</p></details>)}</div>
+        <div>{questions.map(([question,answer]) => <motion.details initial={{opacity:0,y:16}} whileInView={{opacity:1,y:0}} viewport={{once:true}} key={question}><summary>{question}<Plus size={19}/></summary><p>{answer}</p></motion.details>)}</div>
       </section>
-      <div className="wrap final-cta">
+      <motion.div initial={{scale:.96,opacity:0}} whileInView={{scale:1,opacity:1}} viewport={{once:true}} className="wrap final-cta">
         <h2 className="display">See what <em>adds up.</em></h2>
         <Link href={target} className="pill">{label} <ArrowRight size={18}/></Link>
-      </div>
+      </motion.div>
       <footer className="wrap"><Brand/><Link href={isAuthenticated ? "/dashboard" : "/login"}>{isAuthenticated ? "Dashboard" : "Sign In"} ↗</Link></footer>
     </main>
   );

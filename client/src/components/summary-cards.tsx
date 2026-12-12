@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { TrendingUp, TrendingDown, CreditCard } from "lucide-react";
@@ -13,11 +14,12 @@ function formatCurrency(value: number) {
 }
 
 interface SummaryCardsProps {
+  onSelect: (tab: string) => void;
   summary: DashboardSummary | undefined;
   isLoading: boolean;
 }
 
-export function SummaryCards({ summary, isLoading }: SummaryCardsProps) {
+export function SummaryCards({ summary, isLoading, onSelect }: SummaryCardsProps) {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -66,12 +68,15 @@ export function SummaryCards({ summary, isLoading }: SummaryCardsProps) {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {cards.map((card) => (
-        <Card key={card.label} className="metric hover-elevate transition-all duration-200">
+      {cards.map((card, index) => (
+        <motion.button type="button" key={card.label} className="shadcn-card metric border bg-card text-left"
+          initial={{opacity:0,y:14}} animate={{opacity:1,y:0}} transition={{delay:index*.06}}
+          whileHover={{y:-4}} whileTap={{scale:.98}}
+          onClick={() => onSelect(["Rewards","Optimize","Spending"][index])}>
           <CardContent className="p-5">
             <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
               <span className="text-sm text-muted-foreground font-medium" data-testid={`text-label-${card.label.toLowerCase().replace(/\s+/g, '-')}`}>
-                {card.label}
+                {card.label} ↗
               </span>
               <div className={`rounded-md p-1.5 ${card.bgAccent}`}>
                 <card.icon className={`w-4 h-4 ${card.iconColor}`} />
@@ -89,7 +94,7 @@ export function SummaryCards({ summary, isLoading }: SummaryCardsProps) {
               )}
             </div>
           </CardContent>
-        </Card>
+        </motion.button>
       ))}
     </div>
   );
