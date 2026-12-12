@@ -43,7 +43,7 @@ try {
     await capture("upload");
     await page.getByTestId("input-statement-file").setInputFiles({
       name: "sample.csv", mimeType: "text/csv",
-      buffer: Buffer.from("Date,Description,Amount\n01/02/2026,Whole Foods,140\n01/03/2026,Delta,290"),
+      buffer: Buffer.from("Date,Description,Amount\n01/02/2026,Whole Foods,140\n01/03/2026,Delta,290\n01/04/2026,Starbucks,6.75"),
     });
     await page.getByTestId("input-card-name").fill("Everyday " + width);
     await capture("review");
@@ -51,6 +51,13 @@ try {
     await page.getByTestId("button-go-dashboard").click();
     await page.getByTestId("where-to-optimize").waitFor();
     await page.getByRole("button", { name:"15%", exact:true }).click();
+    await page.getByRole("button",{name:/Starbucks.*Optional coffee/}).click();
+    for (const [label,tab] of [["Estimated rewards","Rewards"],["Imported spend","Spending"],["Potential improvement","Optimize"]]) {
+      await page.locator("button.metric").filter({hasText:label}).click();
+      await page.getByRole("tab",{name:tab,selected:true}).waitFor();
+    }
+    await page.getByRole("button",{name:/Starbucks.*Optional coffee/}).waitFor();
+    await page.getByRole("tab",{name:"Overview"}).click();
     await capture("dashboard");
     await page.getByRole("link", { name:"Statements", exact:true }).click();
     await page.getByText("Spending by card", {exact:true}).waitFor();

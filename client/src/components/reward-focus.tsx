@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import type { CreditCard, Transaction } from "@shared/schema";
@@ -48,52 +49,86 @@ function summarize(transactions: Transaction[], cards: CreditCard[]) {
   return { best, categories };
 }
 
-function OptimizationPlan({ focus, transactions }: { focus: Group; transactions: Transaction[] }) {
-  const [percent, setPercent] = useState(10);
-  const merchants = new Map<string, number>();
-  for (const tx of transactions) {
-    if (tx.category !== focus.category) continue;
-    if (focus.betterCardId && (tx.optimalCardId !== focus.betterCardId ||
-      tx.cardId === focus.betterCardId || tx.optimalRewards == null ||
-      Math.round(tx.optimalRewards * 100) <= Math.round(tx.rewardsEarned * 100))) continue;
-    merchants.set(tx.merchant, (merchants.get(tx.merchant) ?? 0) + Math.round(tx.amount * 100));
+function suggestions(rows: Transaction[]) {
+  const { merchant, category } = rows[0];
+  const tips: string[] = [];
+  const seen = new Set<string>();
+  for (const row of rows) {
+    const key = JSON.stringify([row.cardId, new Date(row.date).toISOString().slice(0,10), Math.round(row.amount * 100)]);
+    if (seen.has(key)) {
+      tips.push("Two charges match on card, date and amount. Check both receipts before counting them twice.");
+      break;
+    }
+    seen.add(key);
   }
-  const largest = Array.from(merchants.entries()).sort((a, b) => b[1] - a[1])[0];
-  if (!largest) return null;
-  const [merchant, spend] = largest;
-  const reduction = Math.round(spend * percent / 100);
+  const average = money(Math.round(rows.reduce((sum, row) => sum + row.amount, 0) * 100 / rows.length));
+  if (/starbucks|sbux|coffee|dunkin|café|cafe/i.test(merchant)) {
+    tips.push("Optional coffee purchase. If you want to cut back, bring a drink from home once. Your average order here was " + average + ".");
+  } else if (/doordash|uber.?eats|grubhub/i.test(merchant)) {
+    tips.push("Compare the checkout total with pickup. Check delivery and service fees before ordering.");
+  } else if (category === "Streaming" || /subscription|membership/i.test(merchant)) {
+    tips.push("Check the renewal date and last time you used this service. Pause it for a month if you rarely use it.");
+  } else if (/Shopping|Dining|Entertainment|Delivery/i.test(category)) {
+    tips.push("Review this discretionary spending. Set a limit before your next visit and leave out one optional extra.");
+  } else if (category === "Travel") {
+    tips.push("Compare the full trip price including baggage and seat fees before booking.");
+  } else if (category === "Groceries") {
+    tips.push("Check the unit prices of your usual items and compare store brands on your next trip.");
+  }
+  if (rows.length > 1) tips.push("You made " + rows.length + " purchases here averaging " + average + ". Check whether any repeat visits were optional.");
+  const extra = rows.reduce((total, t) => total + Math.max(0, Math.round((t.optimalRewards ?? 0)*100) - Math.round(t.rewardsEarned*100)), 0);
+  if (extra) tips.push("Your tracked rates show " + money(extra) + " in additional potential rewards here. Review the card comparisons above.");
+  return tips;
+}
 
+function OptimizationPlan({ transactions }: { transactions: Transaction[] }) {
+  const [percent, setPercent] = useState(10);
+  const [selected, setSelected] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const groups = new Map<string, Transaction[]>();
+  for (const tx of transactions) {
+    const key = JSON.stringify([tx.category, tx.merchant.trim().toLowerCase()]);
+    const group = groups.get(key) ?? [];
+    group.push(tx);
+    groups.set(key, group);
+  }
+  const items = Array.from(groups, ([key, rows]) => ({
+    key, merchant: rows[0].merchant, category: rows[0].category, tips: suggestions(rows),
+    spend: rows.reduce((sum, t) => sum + Math.round(t.amount * 100), 0),
+  })).sort((a,b) => b.tips.length - a.tips.length || b.spend - a.spend);
+  const flagged = items.filter(item => item.tips.length);
+  const active = items.find(item => item.key === selected) ?? items[0];
+  if (!active) return null;
+  const reduction = Math.round(active.spend * percent / 100);
   return (
-    <section className="min-w-0 border-t pt-5 md:col-span-2" data-testid="where-to-optimize">
-      <h2 className="text-base font-semibold tracking-tight">Where to Optimize</h2>
-      <div className="mt-3 grid items-center gap-4 md:grid-cols-2 md:gap-6">
-        <div className="min-w-0 space-y-2 break-words text-sm leading-relaxed">
-          <p>Start with <strong>{merchant}</strong>, your largest merchant in this group
-            at <strong>{money(spend)}</strong>.</p>
-          <p className="text-muted-foreground">
-            {focus.betterCard
-              ? <>For planned {focus.category} purchases there, check that the category qualifies, then use <strong className="text-foreground">{focus.betterCard}</strong> at checkout. Keep your spending the same to earn more from the higher rate.</>
-              : <>Before your next purchase, compare prices or skip optional extras at {merchant}. Use the target as a spending limit over a period like the one you imported.</>}
-          </p>
-        </div>
-        <div className="rounded-xl bg-muted/50 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Optional spending reduction</span>
-            <div role="group" aria-label="Spending reduction" className="flex gap-1">
-              {[5, 10, 15].map(value => (
-                <button type="button" key={value} aria-pressed={percent === value}
-                  onClick={() => setPercent(value)}
-                  className="rounded-md px-3 py-2 text-xs font-medium hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground">
-                  {value}%
-                </button>
-              ))}
-            </div>
+    <section className="min-w-0 md:col-span-2" data-testid="where-to-optimize">
+      <h2 className="font-bold">Where to Optimize</h2>
+      <p className="my-2 text-sm text-muted-foreground">{flagged.length} of {items.length} merchant groups worth reviewing. You decide which purchases were necessary.</p>
+      <div className="grid gap-4 md:grid-cols-2">
+        <div>
+          <div className="max-h-80 space-y-2 overflow-y-auto">
+            {(expanded ? items : flagged).map(item => (
+              <button key={item.key} type="button" aria-pressed={active.key === item.key}
+                onClick={() => setSelected(item.key)}
+                className="block w-full rounded-xl border bg-card p-3 text-left text-sm aria-pressed:border-primary">
+                <span className="flex justify-between gap-2"><strong className="break-all">{item.merchant}</strong>{money(item.spend)}</span>
+                <span className="text-xs text-muted-foreground">{item.category} · {item.tips[0] ?? "No specific flag"}</span>
+              </button>
+            ))}
           </div>
-          <p className="mt-3 break-words text-sm">
-            Target <strong className="tabular-nums">{money(spend - reduction)}</strong> at {merchant}
-            {" "}to spend <strong className="text-emerald-700 dark:text-emerald-400">{money(reduction)} less</strong>.
-          </p>
+          {items.length > flagged.length && <button className="mt-3 text-sm underline" onClick={() => { setExpanded(!expanded); setSelected(""); }}>
+            {expanded ? "Show flagged only" : "Show all merchants"}
+          </button>}
         </div>
+        <motion.div key={active.key} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} className="rounded-xl bg-card p-4 text-sm">
+          <h3 className="break-words font-bold">{active.merchant} · {money(active.spend)}</h3>
+          {active.tips.map(tip => <p key={tip} className="mt-3">{tip}</p>)}
+          <p className="mt-4 text-xs text-muted-foreground">Optional spending reduction</p>
+          <div className="my-2 flex gap-2">{[5,10,15].map(value =>
+            <button key={value} aria-pressed={value === percent} onClick={() => setPercent(value)}
+              className="rounded-lg bg-muted px-3 py-2 aria-pressed:bg-primary aria-pressed:text-primary-foreground">{value}%</button>)}</div>
+          <p aria-live="polite">Target <strong>{money(active.spend - reduction)}</strong> to spend <strong>{money(reduction)} less</strong> over a similar period.</p>
+        </motion.div>
       </div>
     </section>
   );
@@ -133,13 +168,13 @@ export function RewardFocus({ transactions, cards }: { transactions: Transaction
               <span className="font-medium tabular-nums">{money(row[metric])}</span>
             </div>
             <div aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-muted">
-              <div className={best ? "h-full rounded-full bg-emerald-500" : "h-full rounded-full bg-emerald-600"}
-                style={{ width: (100 * row[metric] / peak) + "%" }} />
+              <motion.div initial={{width:0}} whileInView={{width:(100 * row[metric] / peak) + "%"}} viewport={{once:true}} className={best ? "h-full rounded-full bg-emerald-500" : "h-full rounded-full bg-emerald-600"}
+                 />
             </div>
           </div>
         ))}
       </figure>
-      <OptimizationPlan focus={focus} transactions={transactions} />
+      <OptimizationPlan transactions={transactions} />
     </Card>
   );
 }
