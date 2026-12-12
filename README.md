@@ -22,9 +22,9 @@ The redesign includes the original WalletWins feature set through the Where to O
 
 ## Importing statements
 
-Statement analysis runs entirely in the browser without an API key, AI service or network connection. Once dependencies are installed, run the app locally with the embedded database for offline use. Saving still requires the WalletWins server.
+Statement analysis runs entirely in the browser without an API key, AI service or network connection. Sign-in, saving and account views require access to Supabase Auth and the WalletWins server.
 
-Sign in with the test account, then open `/onboard` and select a file up to 10 MB with at most 5,000 purchases.
+Sign in with your account, then open `/onboard` and select a file up to 10 MB with at most 5,000 purchases.
 
 - CSV supports quoted fields, comma, tab or semicolon delimiters, Bank of America summary rows, Citi Costco debit/credit columns and Bilt Mastercard signed amounts. Explicit debit and transaction types take priority. For unlabelled amounts, payment signs, BofA headers or the majority sign determine the purchase direction. Ambiguous exports can misclassify refunds.
 - OFX/QFX reads negative posted purchases using NAME or MEMO.
