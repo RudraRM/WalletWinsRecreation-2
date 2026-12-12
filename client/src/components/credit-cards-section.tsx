@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Engraving } from "@/components/card-art";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +34,7 @@ function CreditCardVisual({ card, cardCategories }: { card: CreditCardType; card
   const gradient = cardGradients[card.color] || cardGradients.blue;
 
   return (
-    <div className="group" data-testid={`card-credit-${card.id}`}>
+    <motion.div whileHover={{y:-5}} transition={{duration:.2}} className="group" data-testid={`card-credit-${card.id}`}>
       <div className={`relative bg-gradient-to-br ${gradient} rounded-xl p-5 text-white aspect-[1.6/1] flex flex-col justify-between overflow-visible transition-transform duration-200`}>
         <Engraving />
         <div className="relative z-10">
@@ -66,7 +67,7 @@ function CreditCardVisual({ card, cardCategories }: { card: CreditCardType; card
           ))}
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }
 
