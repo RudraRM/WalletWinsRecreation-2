@@ -1,14 +1,17 @@
+import { installAuth } from "./auth";
 import type { Express } from "express";
 import type { Server } from "http";
 import { db } from "./db";
 import { sql } from "drizzle-orm";
-import { DatabaseStorage, storage } from "./storage";
+import { DatabaseStorage } from "./storage";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+  installAuth(app);
   app.get("/api/dashboard/summary", async (_req, res) => {
+    const storage: DatabaseStorage = res.locals.storage;
     try {
       const summary = await storage.getDashboardSummary();
       res.json(summary);
@@ -18,6 +21,7 @@ export async function registerRoutes(
   });
 
   app.get("/api/cards", async (_req, res) => {
+    const storage: DatabaseStorage = res.locals.storage;
     try {
       const cards = await storage.getCards();
       res.json(cards);
@@ -27,6 +31,7 @@ export async function registerRoutes(
   });
 
   app.get("/api/categories", async (_req, res) => {
+    const storage: DatabaseStorage = res.locals.storage;
     try {
       const categories = await storage.getCategories();
       res.json(categories);
@@ -36,6 +41,7 @@ export async function registerRoutes(
   });
 
   app.get("/api/transactions", async (_req, res) => {
+    const storage: DatabaseStorage = res.locals.storage;
     try {
       const txns = await storage.getTransactions();
       res.json(txns);
@@ -45,6 +51,7 @@ export async function registerRoutes(
   });
 
   app.get("/api/rewards", async (_req, res) => {
+    const storage: DatabaseStorage = res.locals.storage;
     try {
       const rws = await storage.getRewards();
       res.json(rws);
@@ -54,6 +61,7 @@ export async function registerRoutes(
   });
 
   app.get("/api/insights", async (_req, res) => {
+    const storage: DatabaseStorage = res.locals.storage;
     try {
       const ins = await storage.getInsights();
       res.json(ins);
@@ -124,7 +132,7 @@ export async function registerRoutes(
         : "----";
       const result = await db.transaction(async (tx) => {
         await tx.execute(sql`LOCK TABLE credit_cards IN SHARE ROW EXCLUSIVE MODE`);
-        const storage = new DatabaseStorage(tx);
+        const storage = new DatabaseStorage(res.locals.owner, tx);
         const cardsBeforeImport = await storage.getCards();
         let targetCard = cardsBeforeImport.find(
           (existing) =>
@@ -269,6 +277,7 @@ export async function registerRoutes(
   });
 
   app.get("/api/statements", async (_req, res) => {
+    const storage: DatabaseStorage = res.locals.storage;
     try {
       const allCards = await storage.getCards();
       const allCategories = await storage.getCategories();

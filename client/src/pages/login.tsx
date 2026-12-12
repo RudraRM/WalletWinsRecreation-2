@@ -7,19 +7,24 @@ import { useAuth } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 
 export default function Login() {
-  const { isAuthenticated, signIn } = useAuth();
-  const [error, setError] = useState(false);
+  const { isAuthenticated, signIn, configured } = useAuth();
+  const [message, notify] = useState("");
+  const [register, setRegister] = useState(false);
   const [pending, setPending] = useState(false);
 
   if (isAuthenticated) return <Redirect to="/onboard" replace />;
 
-  async function startSession() {
+  async function startSession(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setPending(true);
-    setError(false);
+    notify("");
+    const form = new FormData(event.currentTarget);
     try {
-      await signIn();
-    } catch {
-      setError(true);
+      const active = await signIn(String(form.get("email")).trim(), String(form.get("password")), register);
+      if (!active) notify("Check your email for a confirmation link, then sign in.");
+    } catch (error) {
+      notify(error instanceof Error ? error.message : "Please try again.");
+    } finally {
       setPending(false);
     }
   }
@@ -27,16 +32,15 @@ export default function Login() {
   return (
     <main className="wrap login-panel">
       <motion.section initial={{ opacity:0, y:18 }} animate={{opacity:1, y:0}}>
-        <div className="eyebrow mb-6"><UserRound size={17}/> Test account</div>
-        <h1>Sign in to<br/><em>WalletWins.</em></h1>
-        <p className="mt-5 text-sm text-muted-foreground">Explore the dashboard with a sample statement.</p>
-        <Button disabled={pending} onClick={startSession} className="mt-6 w-full">
-          {pending ? "Signing in…" : "Continue as Test User"} <ArrowRight className="h-4 w-4" />
-        </Button>
-        {error && <p role="alert" className="mt-3 text-sm text-destructive">Allow local storage in this browser and try again.</p>}
-        <p className="my-5 text-xs leading-relaxed text-muted-foreground">
-          This test session stays in your browser until you sign out. All users share the same data. Use sample statements only.
-        </p>
+        <div className="eyebrow mb-6"><UserRound size={17}/> Account access</div>
+        <h1>{register ? "Join" : "Sign in to"}<br/><em>WalletWins.</em></h1>
+        {configured ? <form className="my-6 space-y-4" onSubmit={startSession}>
+          <label className="block">Email<input required autoComplete="email" name="email" type="email" className="mt-1 w-full border bg-background p-3" /></label>
+          <label className="block">Password<input required autoComplete={register ? "new-password" : "current-password"} name="password" type="password" className="mt-1 w-full border bg-background p-3" /></label>
+          <Button disabled={pending} type="submit" className="w-full">{pending ? "Please wait…" : register ? "Create account" : "Sign in"} <ArrowRight /></Button>
+          <p role="status">{message}</p>
+          <button type="button" disabled={pending} className="text-sm underline" onClick={() => { setRegister(!register); notify(""); }}>{register ? "Already registered? Sign in" : "Create an account"}</button>
+        </form> : <p className="my-6">Sign-in is unavailable. Check the Supabase settings and restart WalletWins.</p>}
         <Link className="text-sm font-medium hover:underline" href="/">Back to overview</Link>
       </motion.section>
       <CardArt />

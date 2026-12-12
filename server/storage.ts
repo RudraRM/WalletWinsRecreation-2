@@ -8,7 +8,7 @@ import {
   creditCards, rewardCategories, transactions, rewards, insights,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, and, inArray } from "drizzle-orm";
 
 export interface IStorage {
   getCards(): Promise<CreditCard[]>;
@@ -41,28 +41,32 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  constructor(private readonly connection: Pick<typeof db, "select" | "update" | "insert"> = db) {}
+  constructor(private readonly owner: string, private readonly connection: Pick<typeof db, "select" | "update" | "insert"> = db) {}
+
+  private ownedCards() {
+    return this.connection.select({ id: creditCards.id }).from(creditCards).where(eq(creditCards.ownerId, this.owner));
+  }
 
   async getCards(): Promise<CreditCard[]> {
-    return this.connection.select().from(creditCards);
+    return this.connection.select().from(creditCards).where(eq(creditCards.ownerId, this.owner));
   }
 
   async getCard(id: string): Promise<CreditCard | undefined> {
-    const [card] = await this.connection.select().from(creditCards).where(eq(creditCards.id, id));
+    const [card] = await this.connection.select().from(creditCards).where(and(eq(creditCards.id, id), eq(creditCards.ownerId, this.owner)));
     return card;
   }
 
   async insertCard(card: InsertCreditCard): Promise<CreditCard> {
-    const [result] = await this.connection.insert(creditCards).values(card).returning();
+    const [result] = await this.connection.insert(creditCards).values({ ...card, ownerId: this.owner }).returning();
     return result;
   }
 
   async getCategories(): Promise<RewardCategory[]> {
-    return this.connection.select().from(rewardCategories);
+    return this.connection.select().from(rewardCategories).where(inArray(rewardCategories.cardId, this.ownedCards()));
   }
 
   async getCategoriesByCard(cardId: string): Promise<RewardCategory[]> {
-    return this.connection.select().from(rewardCategories).where(eq(rewardCategories.cardId, cardId));
+    return this.connection.select().from(rewardCategories).where(and(eq(rewardCategories.cardId, cardId), inArray(rewardCategories.cardId, this.ownedCards())));
   }
 
   async insertCategory(category: InsertRewardCategory): Promise<RewardCategory> {
@@ -71,11 +75,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateCategoryRate(categoryId: string, rewardRate: number): Promise<void> {
-    await this.connection.update(rewardCategories).set({ rewardRate }).where(eq(rewardCategories.id, categoryId));
+    await this.connection.update(rewardCategories).set({ rewardRate }).where(and(eq(rewardCategories.id, categoryId), inArray(rewardCategories.cardId, this.ownedCards())));
   }
 
   async getTransactions(): Promise<Transaction[]> {
-    return this.connection.select().from(transactions);
+    return this.connection.select().from(transactions).where(inArray(transactions.cardId, this.ownedCards()));
   }
 
   async insertTransaction(tx: InsertTransaction): Promise<Transaction> {
@@ -91,15 +95,15 @@ export class DatabaseStorage implements IStorage {
   ): Promise<void> {
     await this.connection.update(transactions)
       .set({ rewardsEarned, optimalCardId, optimalRewards })
-      .where(eq(transactions.id, transactionId));
+      .where(and(eq(transactions.id, transactionId), inArray(transactions.cardId, this.ownedCards())));
   }
 
   async getRewards(): Promise<Reward[]> {
-    return this.connection.select().from(rewards);
+    return this.connection.select().from(rewards).where(inArray(rewards.cardId, this.ownedCards()));
   }
 
   async getExpiringRewards(): Promise<Reward[]> {
-    return this.connection.select().from(rewards).where(eq(rewards.isExpiringSoon, true));
+    return this.connection.select().from(rewards).where(and(eq(rewards.isExpiringSoon, true), inArray(rewards.cardId, this.ownedCards())));
   }
 
   async insertReward(reward: InsertReward): Promise<Reward> {
@@ -108,16 +112,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getInsights(): Promise<Insight[]> {
-    return this.connection.select().from(insights);
+    return this.connection.select().from(insights).where(eq(insights.ownerId, this.owner));
   }
 
   async insertInsight(insight: InsertInsight): Promise<Insight> {
-    const [result] = await this.connection.insert(insights).values(insight).returning();
+    const [result] = await this.connection.insert(insights).values({ ...insight, ownerId: this.owner }).returning();
     return result;
   }
 
   async updateCardRewards(cardId: string, totalRewards: number): Promise<CreditCard | undefined> {
-    const [updated] = await this.connection.update(creditCards).set({ totalRewards }).where(eq(creditCards.id, cardId)).returning();
+    const [updated] = await this.connection.update(creditCards).set({ totalRewards }).where(and(eq(creditCards.id, cardId), eq(creditCards.ownerId, this.owner))).returning();
     return updated;
   }
 
@@ -153,4 +157,4 @@ export class DatabaseStorage implements IStorage {
   }
 }
 
-export const storage = new DatabaseStorage();
+

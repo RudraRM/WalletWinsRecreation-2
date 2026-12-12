@@ -8,10 +8,11 @@ Use Node.js 22.12 or newer. From the repository root, run
 
 ```sh
 npm install
+# Configure .env.local as described below
 npm run dev
 ```
 
-Open http://127.0.0.1:5173. WalletWins creates a persistent embedded PostgreSQL database in `.walletwins-data/`. Set `PORT` to use another port. `npm run check` runs TypeScript checking and `npm run build` creates the production client and server in `dist/`.
+Open http://localhost:5173. WalletWins creates a persistent embedded PostgreSQL database in `.walletwins-data/`. Set `PORT` to use another port. `npm run check` runs TypeScript checking and `npm run build` creates the production client and server in `dist/`.
 
 ## Interface
 
@@ -35,16 +36,18 @@ Compare the review list with the statement before saving. Correct categories and
 
 The app no longer creates example cards or transactions on startup. To use a separate PostgreSQL server, set `DATABASE_URL` and run `npm run db:push` before starting the app. Existing records from earlier demo versions are left in place; back up and remove any unwanted sample rows manually.
 
-## Temporary mock sign-in
+## Supabase Auth
 
-Open `/`, choose **Sign In**, then **Continue as Test User**. The browser remembers `test@example.com` in localStorage until **Sign Out** returns you to the overview. Signed-out visits to the three app pages redirect to `/login`. Sign-in opens `/onboard`.
+Copy `.env.example` to `.env.local` in the project root. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (sb_publishable_...). Never supply a secret or service role key. Restart npm run dev.
 
-This is a UI prototype. The API is unauthenticated and all users share a database. Use fictional statements only. For Supabase, replace the mock session logic in `client/src/lib/auth.tsx` (AuthContext, AuthProvider and useAuth), wait for session restoration before routing, and add server-side authorization and per-user data isolation.
+Enable Email in Supabase Auth. Set the site URL to http://localhost:5173 and allow http://localhost:5173/login for confirmations. Use the matching host for other deployments. Choose Create an account and confirm by email if prompted.
+
+Supabase handles identity. Express verifies bearer tokens with Supabase before accessing the WalletWins database. Embedded PostgreSQL upgrades automatically. For a separate private PostgreSQL database run npm run db:push before starting. Keep application tables outside publicly exposed APIs. Legacy records without owners remain unassigned. Sign-in and server operations require connectivity.
 
 ## Application routes
 
 - `/` — Product overview
-- `/login` — Local test sign-in
+- `/login` — Sign in or create an account
 - `/onboard` — Statement upload, review, and import
 - `/dashboard` — Spending and estimated reward comparisons
 - `/statements` — Spending breakdown by card and category

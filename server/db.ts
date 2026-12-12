@@ -64,6 +64,8 @@ CREATE TABLE IF NOT EXISTS insights (
   icon text NOT NULL DEFAULT 'lightbulb',
   priority integer NOT NULL DEFAULT 0
 );
+ALTER TABLE credit_cards ADD COLUMN IF NOT EXISTS owner_id text;
+ALTER TABLE insights ADD COLUMN IF NOT EXISTS owner_id text;
 COMMIT;`);
   }
 }
