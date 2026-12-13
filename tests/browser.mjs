@@ -78,6 +78,15 @@ try {
     assert.ok(bounds && bounds.width>=width-2,"Dashboard must use the viewport width");
     const brand=await page.locator(".mast-app .brand").boundingBox();
     assert.ok(brand && brand.x<=Math.max(49,width*.023),"Navigation must start at the page gutter");
+    if(width>1100) {
+      const header=page.locator(".mast-app");
+      const account=await header.locator(".mast-account").boundingBox();
+      const links=await header.locator(".work-nav a").all();
+      const boxes=await Promise.all(links.map(link=>link.boundingBox()));
+      const centers=boxes.map(b=>b.x+b.width/2);
+      assert.ok(Math.abs((centers[1]-centers[0])-(centers[2]-centers[1]))<2,"Navigation must be evenly distributed");
+      assert.ok(account && width-account.x-account.width<=50,"Session controls must reach the right gutter");
+    }
     await capture("dashboard");
     await page.getByRole("link", { name:"Statements", exact:true }).click();
     await page.getByText("Spending by card", {exact:true}).waitFor();

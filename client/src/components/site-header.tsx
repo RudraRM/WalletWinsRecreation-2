@@ -35,6 +35,7 @@ export function SiteHeader() {
             <a href="#features">Features</a><a href="#how">How it works</a><a href="#faq">FAQ</a>
           </nav>
         ) : <Link href="/" className="public-nav">Overview</Link>}
+        <div className="mast-account">
         {user && <span className="account-email" title={user.email}>{user.email}</span>}
         <div className="mast-actions">
           <ThemeToggle />
@@ -43,6 +44,7 @@ export function SiteHeader() {
               toast({ title: "Could not clear saved session", description: "Clear site data before reloading.", variant: "destructive" })
             )}>{isGuest ? "End guest session" : "Sign Out"} <LogOut size={15}/></button>
           ) : path !== "/login" && <><button className="text-xs font-medium" onClick={continueAsGuest}>No sign in</button><Link className="pill compact" href="/login">Sign In <ArrowUpRight size={17}/></Link></>}
+        </div>
         </div>
       </div>
     </header>
