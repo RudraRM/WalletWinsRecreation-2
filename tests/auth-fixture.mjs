@@ -6,6 +6,12 @@ createServer((req,res) => {
   res.setHeader("Access-Control-Allow-Headers",req.headers["access-control-request-headers"] || "*");
   res.setHeader("Content-Type","application/json");
   if (req.method === "OPTIONS") return res.end();
+  if (req.url.startsWith("/auth/v1/recover") || req.url.startsWith("/auth/v1/resend") || req.url.startsWith("/auth/v1/signup")) {
+    let body="";req.on("data",chunk=>body+=chunk);req.on("end",()=>{
+      if(body.includes("limited@example.com")) return res.writeHead(429).end(JSON.stringify({msg:"email rate limit exceeded",code:"over_email_send_rate_limit"}));
+      res.end(req.url.startsWith("/auth/v1/signup")?JSON.stringify(user):"{}");
+    });return;
+  }
   if (req.url.startsWith("/auth/v1/token")) return res.end(JSON.stringify({
     access_token:"account-a", refresh_token:"refresh", expires_in:3600, token_type:"bearer", user
   }));

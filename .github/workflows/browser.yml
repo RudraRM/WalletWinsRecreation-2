@@ -24,6 +24,7 @@ jobs:
           npm run dev > "$RUNNER_TEMP/dev.log" 2>&1 &
           trap 'cat "$RUNNER_TEMP/dev.log"' EXIT
           curl --retry 30 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:5173/api/auth/config
+          node tests/auth-browser.mjs
           node tests/browser.mjs
       - uses: actions/upload-artifact@v4
         if: always()
