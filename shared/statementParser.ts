@@ -208,7 +208,7 @@ export function readStructuredStatement(text: string, extension: string, fallbac
     ...(skippedLines.length ? [skippedLines.length+" rows could not be read. Review the lines below."] : []),
     ...(!["ofx","qfx"].includes(format) ? ["Purchase signs are inferred from the export. Check charges and credits against the statement."] : []),
     ...(!["csv","ofx","qfx"].includes(format) ? ["PDF layouts may contain unread rows. Verify the purchase total against your statement.","Short dates use the statement period or the current UTC year. Check each date."] : []),
-    ...(transactions.some(t=>t.amount<0) ? ["Credits need manual review and a link to an earlier purchase before importing."] : []),
+    ...(transactions.some(t=>t.amount<0) ? ["Refunds are matched automatically when possible. Unmatched refunds can be reviewed later without blocking import."] : []),
   ];
   return { cardName, transactions, warnings, skippedLines };
 }

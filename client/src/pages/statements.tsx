@@ -309,6 +309,10 @@ export default function Statements() {
         </div>
 
         <RangeControls range={range}/>
+        {range.state.transactions.some(t=>t.refundPending)&&<div role="note" className="rounded-xl border bg-accent/50 p-4 text-sm" data-testid="pending-refunds">
+          Refund amounts are included in spending. Reward estimates are incomplete for {range.state.transactions.filter(t=>t.refundPending).length} unmatched refund(s).
+          You can match them later under <strong>Manage → Edit saved transactions</strong>.
+        </div>}
         {ledger.isError&&<p role="alert">Could not load statements. Refresh or sign in again.</p>}
         {!isLoading && totals && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">

@@ -52,3 +52,40 @@ test("strict dates and card fallback",()=>{
  state.categories=[];state.cards[0].baseRate=1;recalculate(state);
  assert.equal(state.transactions[0].rewardsEarned,.1);
 });
+
+test("a unique merchant refund matches automatically, including partial amounts",()=>{
+ const state=emptyLedger();
+ request(state,"POST","/api/statements/import",{card:{name:"A"},categoryRates:{"Online Shopping":2,Other:1},
+  transactions:[{date:"2026-01-01",merchant:"Amazon Marketplace",category:"Online Shopping",amount:52.99},{date:"2026-01-02",merchant:"Amazon Refund",category:"Other",amount:-12.99}]});
+ const refund=state.transactions[1];
+ assert.equal(refund.refundOf,state.transactions[0].id);
+ assert.equal(refund.refundPending,false);
+ assert.equal(refund.rewardsEarned,-.26);
+ assert.equal(refund.category,"Online Shopping");
+ assert.equal(summary(state).monthlySpend,40);
+});
+test("missing or ambiguous purchases never block refund import",()=>{
+ for(const multiple of [false,true]){
+   const state=emptyLedger(),rows=multiple?[{date:"2026-01-01",merchant:"Amazon",category:"Shopping",amount:20},{date:"2026-01-01",merchant:"Amazon",category:"Shopping",amount:20}]:[];
+   rows.push({date:"2026-01-02",merchant:"Amazon Refund",category:"Shopping",amount:-5});
+   const result:any=request(state,"POST","/api/statements/import",{card:{name:"A"},categoryRates:{Shopping:2},transactions:rows});
+   const refund=state.transactions.at(-1)!;
+   assert.equal(refund.refundPending,true);assert.equal(refund.refundOf,null);
+   assert.equal(refund.rewardsEarned,0);assert.equal(result.pendingRefundCount,1);
+   assert.equal(summary(state).missedRewards,0);
+   if(multiple){
+     request(state,"PATCH","/api/transactions/"+refund.id,{...refund,date:"2026-01-02",refundOf:state.transactions[0].id});
+     assert.equal(refund.refundPending,false);assert.equal(refund.rewardsEarned,-.1);
+   }
+ }
+});
+test("automatic matches never use a future, different-card, or over-refunded purchase",()=>{
+ const state=seed();
+ request(state,"POST","/api/statements/import",{...input("B",-5,"2026-01-02"),transactions:[{date:"2026-01-02",merchant:"Starbucks Refund",category:"Dining",amount:-5}]});
+ assert.equal(state.transactions.at(-1)!.refundPending,true);
+ request(state,"POST","/api/statements/import",{...input("A",-15,"2026-01-02"),transactions:[{date:"2026-01-02",merchant:"Starbucks Refund",category:"Dining",amount:-15}]});
+ assert.equal(state.transactions.at(-1)!.refundPending,true);
+ const future=emptyLedger();
+ request(future,"POST","/api/statements/import",{...input(),transactions:[{date:"2026-01-03",merchant:"Starbucks",category:"Dining",amount:10},{date:"2026-01-01",merchant:"Starbucks Refund",category:"Dining",amount:-5}]});
+ assert.equal(future.transactions[1].refundPending,true);
+});

@@ -45,7 +45,7 @@ export function LedgerManager() {
     </details>
     <details className="rounded-xl border bg-card p-4">
       <summary className="cursor-pointer font-semibold">Edit saved transactions</summary>
-      <p className="my-3 text-sm text-muted-foreground">Change merchant, date, category or amount. A negative amount is a refund and must link to an earlier purchase on the same card.</p>
+      <p className="my-3 text-sm text-muted-foreground">Change merchant, date, category or amount. Negative amounts are refunds. Matching is optional. An unmatched refund is included in spending while its reward adjustment is pending.</p>
       <div className="max-h-[36rem] space-y-3 overflow-y-auto">
         {state.transactions.map(row=><RowForm key={row.id+JSON.stringify(row)} row={row} state={state} busy={busy} run={run}/>)}
       </div>
@@ -85,7 +85,7 @@ function RowForm({row,state,busy,run}:{row:Row;state:Ledger;busy:boolean;run:Run
       {Array.from(new Set([...CATEGORIES,row.category])).map(c=><option key={c}>{c}</option>)}
     </select></label>
     <label className="text-xs sm:col-span-2">Refund of purchase<select className="min-h-11 w-full rounded-lg border bg-background p-2" name="refundOf" defaultValue={row.refundOf??""}>
-      <option value="">Not a refund</option>
+      <option value="">{row.amount<0?"Automatic match, or review later":"Not a refund"}</option>
       {state.transactions.filter(t=>t.cardId===row.cardId&&t.amount>0&&t.id!==row.id).map(t=><option key={t.id} value={t.id}>{t.date.slice(0,10)} · {t.merchant} · {t.amount.toFixed(2)}</option>)}
     </select></label>
     <Button disabled={busy}>Save transaction</Button>
