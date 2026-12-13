@@ -35,8 +35,12 @@ jobs:
           start_server npm run dev
           test "$(curl -s -o /dev/null -w '%{http_code}' localhost:5173/api/cards)" = 401
           curl -fsS -H 'Authorization: Bearer account-a' -H 'Content-Type: application/json' -d '{"card":{"name":"Test"},"categoryRates":{"Dining":2},"transactions":[{"merchant":"Coffee Shop","category":"Dining","amount":10,"date":"2026-01-01"}]}' localhost:5173/api/statements/import | jq -e '.importedCount == 1'
+          node tests/lifecycle.mjs
+          curl -fsS -H 'Authorization: Bearer account-a' localhost:5173/api/ledger > "$RUNNER_TEMP/before.json"
           pkill -TERM -f '^.*node.*server/index.ts$' || true
           wait "$pid" || true
           start_server npm start
           curl -fsS -H 'Authorization: Bearer account-b' localhost:5173/api/transactions | jq -e 'length == 0'
-          curl -fsS -H 'Authorization: Bearer account-a' localhost:5173/api/dashboard/summary | jq -e '.totalCards == 1 and .monthlySpend == 10 and (.totalRewardsEarned - 0.2 | fabs) < 0.00001'
+          curl -fsS -H 'Authorization: Bearer account-a' localhost:5173/api/ledger > "$RUNNER_TEMP/after.json"
+          cmp "$RUNNER_TEMP/before.json" "$RUNNER_TEMP/after.json"
+          curl -fsS -H 'Authorization: Bearer account-a' localhost:5173/api/dashboard/summary | jq -e '.totalCards >= 1 and .monthlySpend >= 10'

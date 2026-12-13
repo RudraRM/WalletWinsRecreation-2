@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+const base=process.env.TEST_BASE_URL||"http://127.0.0.1:5173";
+async function call(method,path,body,token="account-a",ok=true) {
+ const res=await fetch(base+path,{method,headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:body?JSON.stringify(body):undefined});
+ const result=await res.json();assert.equal(res.ok,ok,JSON.stringify(result));return result;
+}
+const card={name:"Lifecycle "+Date.now()},categoryRates={Dining:3};
+const rows=[{clientId:"a",date:"2026-01-01",merchant:"Starbucks",category:"Dining",amount:20},{clientId:"b",date:"2026-01-01",merchant:"Starbucks",category:"Dining",amount:20}];
+const one=await call("POST","/api/statements/import",{card,categoryRates,transactions:rows});
+assert.equal(one.importedCount,2);
+const review=await call("POST","/api/statements/import",{card,categoryRates,transactions:rows});
+assert.deepEqual(review.matches,[true,true]);assert.equal(review.reviewRequired,true);
+const two=await call("POST","/api/statements/import",{card,categoryRates,transactions:rows,decisions:["keep","skip"]});
+assert.equal(two.importedCount,1);
+let ledger=await call("GET","/api/ledger");
+const own=ledger.transactions.filter(t=>t.cardId===one.card.id);
+assert.equal(own.length,3);
+await call("PATCH","/api/transactions/"+own[0].id,{...own[0],date:"2026-01-03",amount:25,merchant:"Edited Coffee"});
+const rule=ledger.categories.find(c=>c.cardId===one.card.id);
+await call("PATCH","/api/cards/"+one.card.id,{baseRate:1,annualFee:95,categories:[{id:rule.id,rewardRate:3,maxMonthlySpend:30}]});
+const refund=await call("POST","/api/statements/import",{card,categoryRates:{Dining:3},transactions:[{date:"2026-02-01",merchant:"Coffee Refund",category:"Dining",amount:-5,refundOf:own[0].id}]});
+await call("PATCH","/api/transactions/"+own[0].id,{...own[0],date:"2026-01-01",amount:10},"account-b",false);
+await call("DELETE","/api/statements/"+one.importId,undefined,"account-b",false);
+assert.equal((await call("GET","/api/transactions",undefined,"account-b")).length,0);
+await call("DELETE","/api/statements/"+one.importId,undefined,"account-a",false);
+await call("DELETE","/api/statements/"+refund.importId);
+await call("DELETE","/api/statements/"+one.importId);
+await call("POST","/api/statements/"+one.importId+"/restore");
+await call("POST","/api/statements/"+refund.importId+"/restore");
+await call("PUT","/api/feedback",{key:'["Dining","starbucks"]',value:"necessary"});
+ledger=await call("GET","/api/ledger");
+assert.equal(ledger.feedback['["Dining","starbucks"]'],"necessary");
+assert.ok(ledger.transactions.find(t=>t.merchant==="Edited Coffee"));
+console.log("Account lifecycle, duplicates, caps, refund, undo and cross-account isolation passed.");

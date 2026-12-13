@@ -7,6 +7,7 @@ export interface ImportedTransaction {
   category: string;
   amount: number;
   paymentMode: "physical";
+  refundOf?: string | null;
 }
 
 function normalizeHeader(value: string) {
@@ -75,11 +76,12 @@ interface Candidate {
   amount: number;
   category?: string;
   type: string;
+  refund?: boolean;
 }
 
 // Use explicit transaction types first. For unlabelled rows, infer one
 // convention for the whole table, never take absolute values up front.
-function purchases(rows: Candidate[], defaultSign?: number) {
+function purchases(rows: Candidate[], defaultSign?: number, includeRefunds = false) {
   let votes = 0;
   let hint = 0;
   for (const row of rows) {
@@ -89,11 +91,15 @@ function purchases(rows: Candidate[], defaultSign?: number) {
     } else if (!excluded.test(row.merchant)) votes += Math.sign(row.amount);
   }
   const sign = hint || defaultSign || (votes < 0 ? -1 : 1);
-  return rows.filter(row => !excluded.test(row.merchant) && !excluded.test(row.type)
-    && (purchase.test(row.type) || Math.sign(row.amount) === sign));
+  return rows.flatMap(row => {
+    if (/payments?|autopay|transfer|deposit|fees?|interest/i.test(row.type+" "+row.merchant)) return [];
+    if (row.refund || /refund|return|credit/i.test(row.type+" "+row.merchant)) return includeRefunds ? [{...row,amount:-Math.abs(row.amount),refund:true}] : [];
+    if (!excluded.test(row.merchant) && !excluded.test(row.type) && (purchase.test(row.type)||Math.sign(row.amount)===sign)) return [row];
+    return [];
+  });
 }
 
-function csvTransactions(text: string) {
+function csvTransactions(text: string, skipped: string[], includeRefunds:boolean) {
   const lines = text.split(/\r\n?|\n/);
   for (let index = 0; index < lines.length; index++) {
     const line = lines[index];
@@ -116,21 +122,23 @@ function csvTransactions(text: string) {
       for (const cells of parseDelimited(lines.slice(index + 1).join("\n"), delimiter)) {
         const day = normalizeDate(cells[date] ?? "");
         const name = cells[merchant] || cells[memo];
-        const value = parseAmount(cells[debit >= 0 ? debit : amount] ?? "");
+        let value = parseAmount(cells[debit >= 0 ? debit : amount] ?? "");
+        const creditValue = parseAmount(cells[credit] ?? "");
+        if (creditValue) value = -Math.abs(creditValue);
         if (/pending|declined|cancelled/i.test(cells[status] ?? "")) continue;
-        if (!day || !name || !value || parseAmount(cells[credit] ?? "")) continue;
+        if (!day || !name || !value) {skipped.push(cells.join(" | "));continue;}
         rows.push({ date: day, merchant: name, amount: value, category: cells[category],
-          type: debit >= 0 ? "debit " + (cells[type] ?? "") : cells[type] ?? "" });
+          type: creditValue ? "credit" : debit >= 0 ? "debit " + (cells[type] ?? "") : cells[type] ?? "" });
       }
       const bofa = /bank of america|bofa/i.test(lines.slice(0, index).join("\n"))
         || (headers.includes("payee") && headers.includes("posteddate"));
-      return purchases(rows, bofa && rows.some(row => row.amount < 0) ? -1 : undefined);
+      return purchases(rows, bofa && rows.some(row => row.amount < 0) ? -1 : undefined, includeRefunds);
     }
   }
   throw new Error("Include Date, Description or Payee, and Amount or Debit columns.");
 }
 
-function ofxTransactions(text: string) {
+function ofxTransactions(text: string, skipped:string[], includeRefunds:boolean) {
   const rows: Candidate[] = [];
   for (const block of text.split(/<STMTTRN>/i).slice(1)) {
     const body = block.split(/<\/(?:STMTTRN|BANKTRANLIST)>/i, 1)[0];
@@ -139,14 +147,18 @@ function ofxTransactions(text: string) {
     const date = normalizeDate(read("DTPOSTED"));
     const type = read("TRNTYPE");
     const merchant = (read("NAME") || read("MEMO")).replace(/&amp;/gi, "&");
-    if (!date || !merchant || !amount || amount >= 0 || !/^(?:debit|pos|purchase|sale|other)?$/i.test(type)) continue;
+    if (!date || !merchant || !amount) {skipped.push(body.slice(0,180));continue;}
+    if(includeRefunds && amount>0 && /credit|refund|return/i.test(type+" "+merchant) && !/payment|deposit|transfer/i.test(merchant)) {
+      rows.push({date,merchant,amount:-amount,type,refund:true});continue;
+    }
+    if(amount>=0 || !/^(?:debit|pos|purchase|sale|other)?$/i.test(type)) continue;
     if (excluded.test(merchant) || excluded.test(read("MEMO"))) continue;
     rows.push({ date, merchant, amount, type });
   }
   return rows;
 }
 
-function textTransactions(text: string, fallbackYear: number) {
+function textTransactions(text: string, fallbackYear: number, skipped:string[], includeRefunds:boolean) {
   const fullDates = Array.from(text.matchAll(/\b(\d{1,2})\/\d{1,2}\/(20\d\d)\b/g));
   const end = fullDates.slice(0, 2).sort((a, b) => Number(b[2]) - Number(a[2]))[0];
   const year = Number(end?.[2] ?? text.match(/\b20\d{2}\b/)?.[0] ?? fallbackYear);
@@ -156,35 +168,47 @@ function textTransactions(text: string, fallbackYear: number) {
     const line = raw.trim().replace(/\s+/g, " ");
     if (/^(?:payments?|credits?|fees|interest charged)(?: and (?:other )?credits?)?$/i.test(line)) skip = true;
     if (/^(?:new )?(?:purchases|transactions|charges|sales)(?: and adjustments)?$/i.test(line)) skip = false;
-    if (skip) continue;
+    if (skip && !includeRefunds) continue;
     const match = line.match(/^(\d{4}-\d\d-\d\d|\d{1,2}\/\d{1,2}(?:\/(?:\d{2}|\d{4}))?) (?:\d{1,2}\/\d{1,2}(?:\/\d{2,4})? )?(.+?) ([-+($]* *-?\d[\d,]*\.\d{2}\)?)(?: *(CR|DR))?$/i);
-    if (!match) continue;
+    if (!match) {
+      if (/^\d{1,4}[/-]\d/.test(line)) skipped.push(line);
+      continue;
+    }
     const [, stamp, merchant, money, type] = match;
-    if (/\d\.\d{2}$/.test(merchant) || type?.toUpperCase() === "CR") continue;
+    if (/\d\.\d{2}$/.test(merchant)) {skipped.push(line);continue;}
+    if(type?.toUpperCase()==="CR" && !includeRefunds) continue;
     const rollover = stamp.startsWith("12/") && Number(end?.[1]) === 1;
     const date = normalizeDate(stamp.split("/").length === 2 ? stamp + "/" + (year - Number(rollover)) : stamp);
     const amount = parseAmount(money);
-    if (date && amount) rows.push({ date, merchant, amount, type: type ? "debit" : "" });
+    if (date && amount) rows.push({ date, merchant, amount, type: type?.toUpperCase()==="CR" ? "credit" : type ? "debit" : "" });
+    else skipped.push(line);
   }
-  return purchases(rows);
+  return purchases(rows,undefined,includeRefunds);
 }
 
-export function readStructuredStatement(text: string, extension: string, fallbackYear = new Date().getUTCFullYear()) {
+export function readStructuredStatement(text: string, extension: string, fallbackYear = new Date().getUTCFullYear(), includeRefunds = false) {
   const cardName = text.match(/^[ \t]*card (?:name|product)[ \t]*:[ \t]*([^\r\n]{1,100})$/im)?.[1].trim()
     || text.match(/\b(?:Bilt Mastercard|Costco Anywhere Visa(?: Card)?(?: by Citi)?)\b/i)?.[0] || null;
+  const skippedLines:string[]=[];
   const format = extension.toLowerCase();
-  const rows = format === "csv" ? csvTransactions(text)
-    : format === "ofx" || format === "qfx" ? ofxTransactions(text)
-    : textTransactions(text, fallbackYear);
+  const rows = format === "csv" ? csvTransactions(text,skippedLines,includeRefunds)
+    : format === "ofx" || format === "qfx" ? ofxTransactions(text,skippedLines,includeRefunds)
+    : textTransactions(text, fallbackYear,skippedLines,includeRefunds);
   if (!rows.length) throw new Error("No posted purchases found. Try a CSV or OFX export with transaction dates and amounts.");
   if (rows.length > 5000) throw new Error("Split the statement into files of 5,000 purchases or fewer.");
   const transactions: ImportedTransaction[] = rows.map((row, index) => ({
     id: `row-${index}`,
     date: row.date,
     merchant: row.merchant,
-    amount: Math.abs(row.amount),
+    amount: row.refund ? -Math.abs(row.amount) : Math.abs(row.amount),
     category: categorize(row.merchant, row.category),
     paymentMode: "physical",
   }));
-  return { cardName, transactions };
+  const warnings = [
+    ...(skippedLines.length ? [skippedLines.length+" rows could not be read. Review the lines below."] : []),
+    ...(!["ofx","qfx"].includes(format) ? ["Purchase signs are inferred from the export. Check charges and credits against the statement."] : []),
+    ...(!["csv","ofx","qfx"].includes(format) ? ["PDF layouts may contain unread rows. Verify the purchase total against your statement.","Short dates use the statement period or the current UTC year. Check each date."] : []),
+    ...(transactions.some(t=>t.amount<0) ? ["Credits need manual review and a link to an earlier purchase before importing."] : []),
+  ];
+  return { cardName, transactions, warnings, skippedLines };
 }

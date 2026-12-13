@@ -57,3 +57,23 @@ The dashboard estimates rewards from category rates the user enters. It does not
 ## Guest access
 
 Choose No sign in in the header or Continue without signing in on the login page. Guest imports, rates and calculations use sessionStorage in the current tab. Reloading keeps them, while closing the tab normally ends storage. End guest session explicitly clears it. Browser session restoration may restore tab storage. Data never reaches the account API and does not transfer to an account. Storage limits may prevent very large guest imports.
+
+## Import review and data management
+
+Guest sessions and signed-in accounts use shared/ledger.ts for duplicate review, reward calculations, editing, deletion and undo. Every matching occurrence needs an explicit Keep or Skip decision. Separate legitimate purchases on the same day are retained.
+
+Review skipped rows, inferred dates and signs, then compare the purchase total with the source statement before confirming. Credits are shown as negative rows and must link to an earlier purchase on the same card, including one in the same file. Payments and transfers are excluded. PDF parsing is still heuristic and unsupported rows can require a CSV export.
+
+Manage imports and transactions from the Manage dashboard tab or the Statements page. Deleted imports remain recoverable using Undo. Full deletion is not permanent erasure. Category-rate edits recalculate imported history. Date filters change displayed totals without changing historical monthly cap usage. CSV exports include the selected date range.
+
+Rates are cash-equivalent percentages. A category cap applies per card per calendar month, then the card's base rate applies. Linked refunds reverse the original calculated reward proportionally and do not reopen cap space. Actual issuer terms can differ. Shared category caps, points conversion and sign-up offers are not modeled. The Rewards tab provides a calendar-year value estimate after one full annual fee per card. Card comparisons estimate individual purchase alternatives against actual recorded spending, not an optimized schedule for moving every purchase.
+
+Tip feedback persists per account or guest session. Necessary and irrelevant merchants are hidden from optional-spending tips until feedback is reset using Show hidden tips.
+
+## Password assistance
+
+The login page includes Show/Hide password, Forgot password, resend confirmation, and a new-password form for recovery links. Configure the same /login redirect in Supabase as for confirmation links. Email delivery and provider quotas still require a live Supabase project. CI exercises the interface against a stand-in Auth service.
+
+## Stored data upgrade
+
+On first access, each signed-in account's existing Drizzle cards, categories and transactions are copied into its wallet_ledgers row, under a transaction and account-specific row lock. Original tables remain unchanged for rollback. Earlier imports are grouped by card because the older schema had no individual import IDs. New guest sessions use the same ledger in sessionStorage. This avoids separate guest and server calculation implementations. Back up your existing database before deploying database changes. A separate PostgreSQL deployment must keep application tables private from direct public access.

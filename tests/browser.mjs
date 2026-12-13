@@ -35,6 +35,11 @@ try {
     await page.goto("/dashboard");
     await page.waitForURL("**/login");
     await page.getByLabel("Email").waitFor();
+    await page.getByLabel("Password",{exact:true}).fill("visibility-check");
+    await page.getByRole("button",{name:"Show password",exact:true}).click();
+    assert.equal(await page.getByLabel("Password",{exact:true}).getAttribute("type"),"text");
+    await page.getByRole("button",{name:"Hide password",exact:true}).click();
+    assert.equal(await page.getByLabel("Password",{exact:true}).getAttribute("type"),"password");
     await capture("login");
     await page.getByLabel("Email").fill("test@example.com");
     await page.getByLabel("Password").fill("fixture-password");
@@ -49,6 +54,7 @@ try {
     });
     await page.getByTestId("input-card-name").fill("Everyday " + width);
     await capture("review");
+    await page.getByRole("checkbox").check();
     await page.getByTestId("button-submit-import").click();
     await page.getByTestId("button-go-dashboard").click();
     await page.getByTestId("where-to-optimize").waitFor();
@@ -78,7 +84,7 @@ try {
   }
   const guest = await browser.newPage({baseURL:"http://127.0.0.1:5173"});
   const financial = [];
-  guest.on("request", req => { if (/\/api\/(cards|categories|transactions|statements|dashboard)/.test(req.url())) financial.push(req.url()); });
+  guest.on("request", req => { if (/\/api\/(ledger|cards|categories|transactions|statements|dashboard)/.test(req.url())) financial.push(req.url()); });
   await guest.goto("/login");
   await guest.getByRole("button",{name:"Continue without signing in"}).click();
   await guest.waitForURL("**/onboard");
@@ -86,13 +92,36 @@ try {
     name:"guest.csv",mimeType:"text/csv",buffer:Buffer.from("Date,Description,Amount\n01/01/2026,Starbucks,10")
   });
   await guest.getByTestId("input-card-name").fill("Guest only");
+  await guest.getByRole("checkbox").check();
   await guest.getByTestId("button-submit-import").click();
   await guest.getByTestId("button-go-dashboard").click();
   await guest.getByTestId("where-to-optimize").waitFor();
   await guest.reload();
   await guest.getByTestId("where-to-optimize").waitFor();
   await guest.getByRole("link",{name:"Statements",exact:true}).click();
-  await guest.getByText("Guest only",{exact:true}).waitFor();
+  await guest.getByText("Guest only",{exact:true}).first().waitFor();
+  await guest.getByRole("link",{name:"Dashboard",exact:true}).click();
+  await guest.getByRole("tab",{name:"Optimize",exact:true}).click();
+  await guest.getByRole("button",{name:/Starbucks.*Optional coffee/}).click();
+  await guest.getByRole("button",{name:"Necessary purchase",exact:true}).click();
+  await guest.getByText("No tips remain in this view.",{exact:false}).waitFor();
+  await guest.getByRole("button",{name:"Show hidden tips"}).click();
+  await guest.getByRole("button",{name:"Reset feedback",exact:true}).click();
+  await guest.getByRole("tab",{name:"Manage",exact:true}).click();
+  await guest.getByText("Edit saved transactions",{exact:true}).click();
+  const editor=guest.getByTestId("ledger-manager").locator("form").filter({has:guest.getByRole("button",{name:"Save transaction",exact:true})}).first();
+  await editor.getByLabel("Merchant",{exact:true}).fill("Edited guest coffee");
+  await editor.getByLabel("Amount $",{exact:true}).fill("20");
+  await editor.getByRole("button",{name:"Save transaction",exact:true}).click();
+  await guest.getByText("Changes saved.",{exact:true}).waitFor();
+  guest.on("dialog",dialog=>dialog.accept());
+  await guest.getByRole("button",{name:"Delete import",exact:true}).click();
+  await guest.getByRole("button",{name:"Undo deletion",exact:true}).click();
+  await guest.getByRole("button",{name:"Delete import",exact:true}).waitFor();
+  await guest.getByRole("tab",{name:"Spending",exact:true}).click();
+  const download=guest.waitForEvent("download");
+  await guest.getByRole("button",{name:"Export CSV",exact:true}).click();
+  assert.equal((await download).suggestedFilename(),"WalletWins-transactions.csv");
   await guest.getByRole("button",{name:"End guest session"}).click();
   assert.equal(await guest.evaluate(()=>sessionStorage.getItem("walletwins.guest-data")),null);
   assert.deepEqual(financial,[]);

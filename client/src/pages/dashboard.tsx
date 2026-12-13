@@ -1,3 +1,7 @@
+import { AnnualValue } from "@/components/annual-value";
+import { RangeControls, LedgerManager } from "@/components/ledger-controls";
+import { useLedger, useRange } from "@/lib/ledger";
+import { summary as makeSummary } from "@shared/ledger";
 import { DashboardMotion } from "@/components/dashboard-motion";
 import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -18,23 +22,15 @@ import type { DashboardSummary, CreditCard, RewardCategory, Transaction } from "
 
 export default function Dashboard() {
   const [tab,setTab] = useState("Overview");
-  const tabs = ["Overview","Rewards","Optimize","Spending"];
+  const tabs = ["Overview","Rewards","Optimize","Spending","Manage"];
   const reduceMotion = useReducedMotion();
-  const { data: summary, isLoading: summaryLoading } = useQuery<DashboardSummary>({
-    queryKey: ["/api/dashboard/summary"],
-  });
-
-  const { data: cards, isLoading: cardsLoading } = useQuery<CreditCard[]>({
-    queryKey: ["/api/cards"],
-  });
-
-  const { data: categories, isLoading: categoriesLoading } = useQuery<RewardCategory[]>({
-    queryKey: ["/api/categories"],
-  });
-
-  const { data: transactions, isLoading: transactionsLoading } = useQuery<Transaction[]>({
-    queryKey: ["/api/transactions"],
-  });
+  const ledger=useLedger();
+  const range=useRange(ledger.data);
+  const summary=ledger.data?makeSummary(range.state):undefined;
+  const cards=ledger.data?range.state.cards:undefined;
+  const categories=ledger.data?.categories;
+  const transactions=ledger.data?range.state.transactions as unknown as Transaction[]:undefined;
+  const summaryLoading=ledger.isLoading, cardsLoading=ledger.isLoading, categoriesLoading=ledger.isLoading, transactionsLoading=ledger.isLoading;
 
   return (
     <div className="min-h-screen bg-background">
@@ -54,6 +50,8 @@ export default function Dashboard() {
           </p>
         </div>
 
+        <RangeControls range={range}/>
+        {ledger.isError&&<p role="alert">Could not load your imports. Refresh or sign in again.</p>}
         {!cardsLoading && cards?.length === 0 ? (
           <div className="rounded-2xl border bg-card px-6 py-14 text-center sm:px-12">
             <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-600/10 text-[var(--leaf)]">
@@ -74,12 +72,14 @@ export default function Dashboard() {
               requestAnimationFrame(() => document.getElementById("dashboard-tabs")?.scrollIntoView({block:"start"}));
             }} />
             <Tabs value={tab} onValueChange={setTab} id="dashboard-tabs">
-              <TabsList aria-label="Dashboard views" className="grid h-auto grid-cols-4 rounded-xl">
+              <TabsList aria-label="Dashboard views" className="grid h-auto grid-cols-5 rounded-xl">
                 {tabs.map(name => <TabsTrigger key={name} value={name} className="rounded-lg px-1 py-3 text-xs sm:text-sm">{name}</TabsTrigger>)}
               </TabsList>
               <TabsContent value={tab} key={tab} className="mt-5">
               <DashboardMotion>
-              {tab !== "Overview" && <h2 className="text-xl font-bold">{tab === "Spending" ? "Spending by category" : tab === "Rewards" ? "Rewards by card and purchase" : "Opportunities to review"}</h2>}
+              {tab !== "Overview" && <h2 className="text-xl font-bold">{tab === "Manage" ? "Manage your data" : tab === "Spending" ? "Spending by category" : tab === "Rewards" ? "Rewards by card and purchase" : "Opportunities to review"}</h2>}
+              {tab === "Manage" && <LedgerManager/>}
+              {tab === "Rewards" && <AnnualValue/>}
               {tab === "Spending" && <div className="grid gap-3 sm:grid-cols-3">
                 {Object.entries((transactions ?? []).reduce<Record<string,number>>((totals,t) => {
                   totals[t.category] = (totals[t.category] ?? 0) + t.amount;
@@ -97,7 +97,7 @@ export default function Dashboard() {
               <RewardChart cards={cards} isLoading={cardsLoading} />
               <CreditCardsSection cards={cards} categories={categories} isLoading={cardsLoading || categoriesLoading} />
             </div>}
-            {tab !== "Optimize" && <TransactionsSection transactions={transactions} cards={cards} isLoading={transactionsLoading || cardsLoading} />
+            {tab !== "Optimize" && tab !== "Manage" && <TransactionsSection transactions={transactions} cards={cards} isLoading={transactionsLoading || cardsLoading} />
             }
             {tab === "Overview" && <HowItWorks />}
             </DashboardMotion>
