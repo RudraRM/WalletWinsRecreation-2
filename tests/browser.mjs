@@ -42,7 +42,7 @@ try {
     assert.equal(await page.getByLabel("Password",{exact:true}).getAttribute("type"),"password");
     await capture("login");
     await page.getByLabel("Email").fill("test@example.com");
-    await page.getByLabel("Password").fill("fixture-password");
+    await page.getByLabel("Password",{exact:true}).fill("fixture-password");
     await page.getByRole("button", {name:"Sign in",exact:true}).click();
     await page.waitForURL("**/onboard");
     await page.reload();
