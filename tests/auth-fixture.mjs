@@ -5,6 +5,7 @@ createServer((req,res) => {
   res.setHeader("Access-Control-Allow-Origin","http://127.0.0.1:5173");
   res.setHeader("Access-Control-Allow-Headers",req.headers["access-control-request-headers"] || "*");
   res.setHeader("Content-Type","application/json");
+  res.setHeader("Access-Control-Allow-Methods","GET,POST,PUT,OPTIONS");
   if (req.method === "OPTIONS") return res.end();
   if (req.url.startsWith("/auth/v1/recover") || req.url.startsWith("/auth/v1/resend") || req.url.startsWith("/auth/v1/signup")) {
     let body="";req.on("data",chunk=>body+=chunk);req.on("end",()=>{
