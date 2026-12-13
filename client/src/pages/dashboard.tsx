@@ -51,6 +51,10 @@ export default function Dashboard() {
         </div>
 
         <RangeControls range={range}/>
+        {range.state.transactions.some(t=>t.refundPending)&&<div role="note" className="rounded-xl border bg-accent/50 p-4 text-sm" data-testid="pending-refunds">
+          Refund amounts are included in spending. Reward estimates are incomplete for {range.state.transactions.filter(t=>t.refundPending).length} unmatched refund(s).
+          You can match them later under <strong>Manage → Edit saved transactions</strong>.
+        </div>}
         {ledger.isError&&<p role="alert">Could not load your imports. Refresh or sign in again.</p>}
         {!cardsLoading && cards?.length === 0 ? (
           <div className="rounded-2xl border bg-card px-6 py-14 text-center sm:px-12">

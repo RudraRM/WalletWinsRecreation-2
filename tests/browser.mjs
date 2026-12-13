@@ -50,13 +50,15 @@ try {
     await capture("upload");
     await page.getByTestId("input-statement-file").setInputFiles({
       name: "sample.csv", mimeType: "text/csv",
-      buffer: Buffer.from("Date,Description,Amount\n01/02/2026,Whole Foods,140\n01/03/2026,Delta,290\n01/04/2026,Starbucks,6.75"),
+      buffer: Buffer.from("Date,Description,Amount\n01/02/2026,Whole Foods,140\n01/03/2026,Delta,290\n01/04/2026,Starbucks,6.75\n01/05/2026,Starbucks Refund,-2.00\n01/06/2026,Unknown Shop Refund,-3.00"),
     });
     await page.getByTestId("input-card-name").fill("Everyday " + width);
     await capture("review");
+    await page.getByTestId("refund-help").waitFor();
     await page.getByRole("checkbox").check();
     await page.getByTestId("button-submit-import").click();
-    await page.getByTestId("button-go-dashboard").click();
+    await page.waitForURL("**/dashboard");
+    await page.getByTestId("pending-refunds").waitFor();
     await page.getByTestId("where-to-optimize").waitFor();
     await page.getByRole("button", { name:"15%", exact:true }).click();
     await page.getByRole("button",{name:/Starbucks.*Optional coffee/}).click();
@@ -94,7 +96,7 @@ try {
   await guest.getByTestId("input-card-name").fill("Guest only");
   await guest.getByRole("checkbox").check();
   await guest.getByTestId("button-submit-import").click();
-  await guest.getByTestId("button-go-dashboard").click();
+  await guest.waitForURL("**/dashboard");
   await guest.getByTestId("where-to-optimize").waitFor();
   await guest.reload();
   await guest.getByTestId("where-to-optimize").waitFor();

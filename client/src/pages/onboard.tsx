@@ -105,7 +105,9 @@ export default function Onboard() {
     },
     onSuccess: (result) => {
       setImportResult(result);
+      toast({title:"Statement imported",description:`${result.importedCount} transactions added. Your dashboard is ready.`});
       setStep("done");
+      navigate("/dashboard");
       [
         "/api/ledger",
         "/api/cards",
@@ -128,6 +130,7 @@ export default function Onboard() {
     setTransactions((current) => current.map((transaction) =>
       transaction.id === id ? { ...transaction, [field]: value } : transaction,
     ));
+    setConfirmed(false);
     if (!categoryRates[value]) setCategoryRates((current) => ({ ...current, [value]: "1" }));
   };
 
@@ -145,7 +148,7 @@ export default function Onboard() {
   const prior=ledger.data?.transactions.filter(t=>t.cardId===card?.id)??[];
   const matches=duplicateRows(prior,transactions);
   const resolved=matches.every((match,i)=>!match||["keep","skip"].includes(decisions[transactions[i].id]));
-  const validRows=transactions.every(t=>{try{day(t.date);return !!t.merchant.trim()&&Number.isFinite(t.amount)&&t.amount!==0&&(t.amount>0||!!t.refundOf);}catch{return false;}});
+  const validRows=transactions.every(t=>{try{day(t.date);return !!t.merchant.trim()&&Number.isFinite(t.amount)&&t.amount!==0;}catch{return false;}});
   const canImport = resolved && validRows && confirmed && !ledger.isLoading && !ledger.isError && cardName.trim().length > 0 && transactions.length > 0 && rateValuesValid;
   const totalSpend = transactions.reduce((total, transaction) => total + Math.max(0,transaction.amount), 0);
   const mismatch=expected!==""&&Math.abs(Number(expected)-totalSpend)>.009;
@@ -167,7 +170,7 @@ export default function Onboard() {
             {step === "upload"
               ? "Your browser reads the file and sorts purchases by category."
               : step === "review"
-                ? "Check the parsed purchases and set the earn rate for each category before saving."
+                ? "Check the parsed transactions and set the earn rate for each category before saving."
                 : "Your imported purchases are now available in the dashboard."}
           </p>
         </div>
@@ -225,7 +228,7 @@ export default function Onboard() {
               <div className="mt-5 flex items-start gap-3 rounded-lg border bg-muted/40 p-4">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Your file stays in this browser. Check dates, amounts and missing rows before saving. Only approved purchases, card details and rates go to WalletWins.
+                  Your file stays in this browser. Check dates, amounts and missing rows before saving. Only reviewed transactions, card details and rates go to WalletWins.
                 </p>
               </div>
             </CardContent>
@@ -249,7 +252,7 @@ export default function Onboard() {
                   <datalist id="known-cards">{ledger.data?.cards.map(c=><option key={c.id} value={c.name}/>)}</datalist>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">
-                  {fileName} · {transactions.length} purchases · {formatCurrency(totalSpend)} total spend
+                  {fileName} · {transactions.length} transactions · {formatCurrency(totalSpend)} total spend
                 </p>
               </CardContent>
             </Card>
@@ -285,7 +288,7 @@ export default function Onboard() {
             <Card>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between gap-3">
-                  <CardTitle className="text-lg">Review purchases</CardTitle>
+                  <CardTitle className="text-lg">Review transactions</CardTitle>
                   <span className="text-xs text-muted-foreground">{transactions.length} rows</span>
                 </div>
               </CardHeader>
@@ -307,15 +310,31 @@ export default function Onboard() {
                           <Trash2 className="h-4 w-4 text-muted-foreground" />
                         </Button>
                       </div>
+                      {matches[index]&&<label className="col-span-full text-xs">Possible match in earlier imports
+                        <select aria-label={"Duplicate row "+(index+1)} value={decisions[transaction.id]??""} onChange={e=>setDecisions(d=>({...d,[transaction.id]:e.target.value}))} className="ml-2 min-h-11 rounded-lg border bg-background p-2">
+                          <option value="">Choose an action</option><option value="keep">Keep legitimate repeat</option><option value="skip">Skip already imported row</option>
+                        </select>
+                      </label>}
+                      {transaction.amount<0&&<details className="col-span-full text-xs">
+                        <summary className="min-h-11 cursor-pointer py-3">Refund — handled automatically. Match manually (optional)</summary>
+                        <select aria-label={"Refund row "+(index+1)} value={transaction.refundOf??""} className="block min-h-11 w-full border bg-background p-2" onChange={e=>setTransactions(rows=>rows.map(t=>t.id===transaction.id?{...t,refundOf:e.target.value}:t))}>
+                          <option value="">Automatic match, or review later</option>
+                          {transactions.filter(t=>t.amount>0&&t.date<=transaction.date).map(t=><option key={t.id} value={"pending:"+t.id}>{t.date} · {t.merchant} · {formatCurrency(t.amount)} (this file)</option>)}
+                          {prior.filter(t=>t.amount>0&&t.date.slice(0,10)<=transaction.date).map(t=><option key={t.id} value={t.id}>{t.date.slice(0,10)} · {t.merchant} · {formatCurrency(t.amount)}</option>)}
+                        </select>
+                      </details>}
                     </div>
                   ))}
                 </div>
               </CardContent>
             </Card>
 
+            {transactions.some(t=>t.amount<0)&&<div role="note" className="rounded-xl border bg-accent/50 p-4 text-sm" data-testid="refund-help">
+              <strong>Refunds are handled for you.</strong> We match clear purchases automatically. You can continue even if a refund has no match. Its amount is included in your spending, and its reward adjustment stays pending until matched.
+            </div>}
             <Card><CardContent className="space-y-3 pt-6 text-sm">
               <h2 className="font-bold">Check extraction before saving</h2>
-              {diagnostics.warnings.map(w=><p key={w}>{w}</p>)}
+              {diagnostics.warnings.filter(w=>!w.includes("Credits need manual review")).map(w=><p key={w}>{w}</p>)}
               {diagnostics.skippedLines.length>0&&<details><summary>Unread rows ({diagnostics.skippedLines.length})</summary><pre className="max-h-48 overflow-auto whitespace-pre-wrap text-xs">{diagnostics.skippedLines.join("\n")}</pre></details>}
               <p>Purchases {formatCurrency(totalSpend)} · Refunds {formatCurrency(transactions.reduce((s,t)=>s+Math.min(0,t.amount),0))}</p>
               <label className="block">Statement purchase total (optional)<Input type="number" min="0" step=".01" value={expected} onChange={e=>{setExpected(e.target.value);setConfirmed(false);}}/></label>
@@ -324,8 +343,11 @@ export default function Onboard() {
             </CardContent></Card>
             <div className="flex flex-wrap gap-3">
               <Button variant="outline" onClick={() => setStep("upload")}><ArrowLeft className="h-4 w-4" /> Back</Button>
+              {!canImport&&<p role="status" className="w-full text-sm">{
+                !cardName.trim()?"Enter a card name above.":!validRows?"Check the dates, merchants and amounts above.":!resolved?"Choose Keep or Skip for possible duplicate rows.":!rateValuesValid?"Check the category reward rates above.":!confirmed?"Tick the review checkbox above to continue.":ledger.isError?"Reload the page to load your imports.":"Loading your existing imports…"
+              }</p>}
               <Button className="flex-1" disabled={!canImport || importMutation.isPending} onClick={() => importMutation.mutate()} data-testid="button-submit-import">
-                {importMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Importing statement...</> : <>Import {transactions.length} purchases <ArrowRight className="h-4 w-4" /></>}
+                {importMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Importing statement...</> : <>Import and view dashboard <ArrowRight className="h-4 w-4" /></>}
               </Button>
             </div>
           </div>
