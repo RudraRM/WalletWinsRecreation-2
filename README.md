@@ -1,79 +1,219 @@
 # WalletWins
 
-WalletWins imports posted credit card purchases from digital PDFs, plain text, CSV and OFX/QFX exports, lets the user review transactions and category reward rates, and compares estimated rewards across tracked cards.
+- 💳 **Your cards, one dashboard** — See spending, estimated rewards, and opportunities across the cards you track.
+- 📄 **Flexible statement imports** — Upload digital PDFs, TXT, CSV, OFX, or QFX files.
+- 🏦 **Bank export support** — Read common Bank of America, Citi Costco Visa, and Bilt Mastercard CSV formats.
+- 🧠 **Local parsing** — Extract transactions and categorize merchants with deterministic rules. No AI service or NVIDIA key required.
+- ✏️ **Review and rename** — Correct merchant names, amounts, and categories before saving.
+- 🔎 **Duplicate review** — Decide whether matching rows are legitimate repeat purchases or transactions already imported.
+- ↩️ **Refunds without the roadblock** — Clear matches are handled automatically. Unmatched refunds import with their reward adjustment marked pending.
+- 📊 **Explore your spending** — Switch between Overview, Rewards, Optimize, Spending, and Manage.
+- 🎯 **Practical tips** — Get category and merchant suggestions, then mark them useful, irrelevant, or necessary.
+- 🧮 **More useful estimates** — Configure base rates, monthly category caps, and annual fees.
+- 🗓️ **Pick your period** — Filter transactions by date and export the selected range to CSV.
+- 🛠️ **Stay in control** — Edit saved transactions, delete imports, and undo deletions.
+- 🔐 **Account or guest access** — Sign in with Supabase or try the same dashboard tools in a temporary guest session.
+- 👁️ **Password assistance** — Show or hide your password, request a reset, and resend confirmation emails.
+- ✨ **Designed for every screen** — Framer Motion animations, light and dark themes, and layouts for phones, tablets, and desktops.
 
-## Development
+**Make your next statement easier to understand.** Import it, check the details, and turn your purchases into a clearer reward picture.
 
-Use Node.js 22.12 or newer. From the repository root, run
+## 🚀 From statement to dashboard
+
+1. Choose **Sign In** or **No sign in**.
+2. Open **Upload Statement** and choose your file.
+3. Review transactions, reward rates, and any extraction warnings.
+4. Confirm your review and select **Import and view dashboard**.
+5. Explore the tabs, adjust your card settings, and save a CSV when you need one.
+
+### Supported files
+
+| Format | What to expect |
+| --- | --- |
+| CSV | Quoted fields, comma/tab/semicolon delimiters, and common issuer layouts. Purchase signs are inferred when the export does not identify them. |
+| OFX / QFX | Posted transaction records with dates, names, and amounts. |
+| Digital PDF | Selectable text read with the bundled PDF.js worker. Up to 25 pages. |
+| TXT | Transaction lines with dates, merchant descriptions, and amounts. |
+
+Files can be up to **10 MB**, with up to **5,000 transaction rows** per import. Scanned PDFs and image-only statements are not supported.
+
+Check the purchase total against your statement before saving. Wrapped PDF rows, missing years, and ambiguous debit/credit conventions can require corrections or a CSV export.
+
+### Refunds and duplicate purchases
+
+Refunds match automatically when one earlier purchase on the same card has a matching normalized merchant name and enough remaining value. Otherwise, the refund still reduces spending, while the reward adjustment remains pending. You can match it later in **Manage**.
+
+Matching dates, merchants, and amounts do not always mean a duplicate. Choose **Keep** for a genuine repeat purchase or **Skip** for a row you already imported.
+
+## 🧭 Find your way around
+
+| Page | What you can do |
+| --- | --- |
+| `/` | Explore WalletWins and its interactive example. |
+| `/login` | Sign in, create an account, recover a password, or continue as a guest. |
+| `/onboard` | Upload, review, and import a statement. |
+| `/dashboard` | Explore rewards, spending, tips, and management tools. |
+| `/statements` | Review spending by card and category, export data, and manage imports. |
+
+## 🔒 Understand your data
+
+**Account mode** uses Supabase for identity. The WalletWins server verifies your session and keeps imports separate by account. The original statement file stays in your browser. Confirmed transactions, card details, rates, and tip feedback are saved to the application's database.
+
+**Guest mode** keeps imports and calculations in the current tab's session storage. Reloading retains them. **End guest session** clears them, and closing the tab normally clears them too. Browser session restoration may recover tab storage. Guest data does not transfer to an account, and browser storage limits can restrict large imports.
+
+By default, WalletWins creates an embedded PostgreSQL database in `.walletwins-data/`. Supabase Auth does not automatically move that database into Supabase. To use a separate PostgreSQL database, configure `DATABASE_URL`, run `npm run db:push`, and keep the application tables private.
+
+Existing account data is copied on first access into a per-account `wallet_ledgers` record. Earlier imports are grouped by card because the old schema did not record individual import IDs. The original tables remain as a migration backup. Back up your database before deploying data changes.
+
+## 🧮 Know what the estimates mean
+
+- Enter reward rates as cash-equivalent percentages.
+- Monthly category caps apply per card and calendar month. Spending above the cap uses the base rate.
+- Matched refunds reverse the original reward proportionally and do not reopen cap space.
+- Changing a category rate recalculates imported history for that card.
+- Date filters change the displayed period without resetting historical cap usage.
+- The annual-value view deducts one full annual fee per card from the selected calendar year's imported rewards. Import a full year before assessing annual value.
+- Comparisons evaluate individual purchase alternatives against recorded spending. They do not optimize a complete schedule of card usage.
+- Shared category caps, points conversions, and sign-up bonuses are not modeled.
+
+Deleted imports remain recoverable through **Undo**. Removing an import from totals is not permanent data erasure.
+
+WalletWins provides estimates from your inputs. Actual issuer rules and awarded rewards may differ.
+
+## 🧰 Built with
+
+React · TypeScript · Vite · Tailwind CSS · Framer Motion · Express · Drizzle · PostgreSQL / PGlite · Supabase Auth · PDF.js
+
+Manrope and Instrument Serif are bundled locally with their OFL licenses in `client/public/fonts/`.
+
+---
+
+## 💻 Run WalletWins
+
+### Before you start
+
+For a local installation, install [Node.js](https://nodejs.org/en/download) **22.12 or newer** with npm, and [Git](https://git-scm.com/downloads). Use a terminal to check them.
 
 ```sh
+node --version
+npm --version
+git --version
+```
+
+You can start in **guest mode without Supabase credentials**. Account sign-in requires the configuration below.
+
+### Optional account setup with Supabase
+
+Create or open **`.env.local`** in the project root, beside `package.json`. Enter your project's values.
+
+```dotenv
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_key_here
+```
+
+Use a publishable key. Never use a secret or service-role key in these fields.
+
+In Supabase Authentication, enable Email sign-in. For local development, set the Site URL to `http://localhost:5173` and allow `http://localhost:5173/login` as a redirect URL. If you open the app through a different address, use that address and its `/login` path instead.
+
+Email confirmation, password resets, and resend requests depend on your Supabase project's email settings and sending limits. Restart WalletWins after changing `.env.local`.
+
+### 🍎 macOS
+
+Open **Terminal**, choose a parent folder for the project, and run the following.
+
+```sh
+git clone https://github.com/RudraRM/WalletWinsRecreation-2.git
+cd WalletWinsRecreation-2
 npm install
-# Configure .env.local as described below
 npm run dev
 ```
 
-Open http://localhost:5173. WalletWins creates a persistent embedded PostgreSQL database in `.walletwins-data/`. Set `PORT` to use another port. `npm run check` runs TypeScript checking and `npm run build` creates the production client and server in `dist/`.
+Open **[http://localhost:5173](http://localhost:5173)**. Keep the terminal running while using the app.
 
-## Interface
+### 🪟 Windows
 
-The responsive React interface uses Framer Motion for the card artwork, page entrances, navigation and category comparison. It honors reduced-motion preferences. The landing illustration and example comparison use fictional amounts. Signed-in views use the imported data. Light and dark themes persist locally.
+Open **PowerShell** or the terminal in VS Code. Choose a parent folder and run the following.
 
-The redesign includes the original WalletWins feature set through the Where to Optimize branch (73b96a4). The local Manrope and Instrument Serif fonts are distributed with their OFL licenses in client/public/fonts.
+```powershell
+git clone https://github.com/RudraRM/WalletWinsRecreation-2.git
+Set-Location WalletWinsRecreation-2
+npm install
+npm run dev
+```
 
-## Importing statements
+Open **[http://localhost:5173](http://localhost:5173)**.
 
-Statement analysis runs entirely in the browser without an API key, AI service or network connection. Sign-in, saving and account views require access to Supabase Auth and the WalletWins server.
+If PowerShell blocks `npm.ps1`, use `npm.cmd install` and `npm.cmd run dev`, or run the commands in Command Prompt.
 
-Sign in with your account, then open `/onboard` and select a file up to 10 MB with at most 5,000 purchases.
+### 🐧 Linux
 
-- CSV supports quoted fields, comma, tab or semicolon delimiters, Bank of America summary rows, Citi Costco debit/credit columns and Bilt Mastercard signed amounts. Explicit debit and transaction types take priority. For unlabelled amounts, payment signs, BofA headers or the majority sign determine the purchase direction. Ambiguous exports can misclassify refunds.
-- OFX/QFX reads negative posted purchases using NAME or MEMO.
-- Digital PDF (25 pages maximum) uses the bundled PDF.js worker. TXT uses the same line parser. Use one purchase per line with a US date, merchant and final dollar amount. For MM/DD dates, include the statement period with year or check the default UTC year. Scans and images are unsupported. Wrapped or multi-column rows may be missed.
+Open your terminal, choose a parent folder, and run the following.
 
-Compare the review list with the statement before saving. Correct categories and reward rates, or re-export as CSV if rows are missing. Only confirmed purchases, card details and rates are submitted. Run `npm test` for synthetic parser fixtures.
+```sh
+git clone https://github.com/RudraRM/WalletWinsRecreation-2.git
+cd WalletWinsRecreation-2
+npm install
+npm run dev
+```
 
-## Data and deployment
+Open **[http://localhost:5173](http://localhost:5173)**.
 
-The app no longer creates example cards or transactions on startup. To use a separate PostgreSQL server, set `DATABASE_URL` and run `npm run db:push` before starting the app. Existing records from earlier demo versions are left in place; back up and remove any unwanted sample rows manually.
+### ☁️ GitHub Codespaces in your browser
 
-## Supabase Auth
+1. Open [this repository](https://github.com/RudraRM/WalletWinsRecreation-2).
+2. Choose **Code → Codespaces** and create a codespace.
+3. In its terminal, run `node --version`. Ensure the environment has Node.js 22.12 or newer.
+4. For account sign-in, configure `.env.local` as described above. Guest mode needs no Supabase setup.
+5. Run the following from the repository root.
 
-Copy `.env.example` to `.env.local` in the project root. Set SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (sb_publishable_...). Never supply a secret or service role key. Restart npm run dev.
+```sh
+npm install
+npm run dev
+```
 
-Enable Email in Supabase Auth. Set the site URL to http://localhost:5173 and allow http://localhost:5173/login for confirmations. Use the matching host for other deployments. Choose Create an account and confirm by email if prompted.
+6. Open the **Ports** panel. If necessary, add port **5173**.
+7. Choose **Open in Browser** for that port. Use the forwarded address that Codespaces provides.
 
-Supabase handles identity. Express verifies bearer tokens with Supabase before accessing the WalletWins database. Embedded PostgreSQL upgrades automatically. For a separate private PostgreSQL database run npm run db:push before starting. Keep application tables outside publicly exposed APIs. Legacy records without owners remain unassigned. Sign-in and server operations require connectivity.
+For Supabase account flows, set the project's Site URL to the forwarded app address and allow that address followed by `/login` as a redirect. A newly created codespace may have a different address.
 
-## Application routes
+If forwarding cannot reach the app, add `HOST=0.0.0.0` to `.env.local` and restart `npm run dev`.
 
-- `/` — Product overview
-- `/login` — Sign in or create an account
-- `/onboard` — Statement upload, review, and import
-- `/dashboard` — Spending and estimated reward comparisons
-- `/statements` — Spending breakdown by card and category
+See GitHub's [port forwarding guide](https://docs.github.com/en/codespaces/developing-in-a-codespace/forwarding-ports-in-your-codespace) for help.
 
-The dashboard estimates rewards from category rates the user enters. It does not provide financial advice or guarantee rewards from a card issuer.
+### 🖥️ GitHub Codespaces in VS Code desktop
 
-## Guest access
+1. Install [Visual Studio Code](https://code.visualstudio.com/) and its **GitHub Codespaces** extension.
+2. Sign in to GitHub in VS Code.
+3. Open **Remote Explorer**, choose GitHub Codespaces, and connect to this repository's codespace. You can also create one from the repository's Codespaces menu first.
+4. In the connected window, open the terminal. Commands there run inside the remote codespace.
+5. Configure account access if needed, then run the following.
 
-Choose No sign in in the header or Continue without signing in on the login page. Guest imports, rates and calculations use sessionStorage in the current tab. Reloading keeps them, while closing the tab normally ends storage. End guest session explicitly clears it. Browser session restoration may restore tab storage. Data never reaches the account API and does not transfer to an account. Storage limits may prevent very large guest imports.
+```sh
+npm install
+npm run dev
+```
 
-## Import review and data management
+6. Use the **Ports** panel to open port **5173** in your browser. Use the address shown there.
+7. For Supabase sign-in, allow the actual app address and its `/login` path in your project's URL settings.
 
-Guest sessions and signed-in accounts use shared/ledger.ts for duplicate review, reward calculations, editing, deletion and undo. Every matching occurrence needs an explicit Keep or Skip decision. Separate legitimate purchases on the same day are retained.
+This uses the remote development environment while you work in the desktop editor. For a fully local installation, follow the macOS, Windows, or Linux section.
 
-Review skipped rows, inferred dates and signs, then compare the purchase total with the source statement before confirming. Credits are shown as negative rows. Refunds are automatically linked only when there is one earlier purchase on the same card with the same normalized merchant name and enough unrefunded value. When no unique match is found, the amount is still imported but its reward adjustment is pending, with a visible dashboard notice. Optional manual matching remains available during review and in Manage. Payments and transfers are excluded. PDF parsing is still heuristic and unsupported rows can require a CSV export.
+See GitHub's [VS Code desktop guide](https://docs.github.com/en/codespaces/developing-in-a-codespace/using-github-codespaces-in-visual-studio-code) for connection help.
 
-Manage imports and transactions from the Manage dashboard tab or the Statements page. Deleted imports remain recoverable using Undo. Full deletion is not permanent erasure. Category-rate edits recalculate imported history. Date filters change displayed totals without changing historical monthly cap usage. CSV exports include the selected date range.
+### ✅ Check, build, and stop
 
-Rates are cash-equivalent percentages. A category cap applies per card per calendar month, then the card's base rate applies. Matched refunds reverse the original calculated reward proportionally and do not reopen cap space. Actual issuer terms can differ. Shared category caps, points conversion and sign-up offers are not modeled. The Rewards tab provides a calendar-year value estimate after one full annual fee per card. Card comparisons estimate individual purchase alternatives against actual recorded spending, not an optimized schedule for moving every purchase.
+Run these from the repository root.
 
-Tip feedback persists per account or guest session. Necessary and irrelevant merchants are hidden from optional-spending tips until feedback is reset using Show hidden tips.
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Run parser and ledger tests. |
+| `npm run check` | Check TypeScript. |
+| `npm run build` | Build the client and server into `dist/`. |
+| `npm start` | Run the production build after building it. |
+| `npm run db:push` | Apply the schema when using a separate PostgreSQL database. |
 
-## Password assistance
+Press **Control + C** in the running terminal to stop the server on any platform.
 
-The login page includes Show/Hide password, Forgot password, resend confirmation, and a new-password form for recovery links. Configure the same /login redirect in Supabase as for confirmation links. Email delivery and provider quotas still require a live Supabase project. CI exercises the interface against a stand-in Auth service.
+If port 5173 is busy, set `PORT=5174` in `.env.local`, restart, and open the matching local or forwarded port. Update Supabase redirect settings when the app address changes.
 
-## Stored data upgrade
-
-On first access, each signed-in account's existing Drizzle cards, categories and transactions are copied into its wallet_ledgers row, under a transaction and account-specific row lock. Original tables remain unchanged for rollback. Earlier imports are grouped by card because the older schema had no individual import IDs. New guest sessions use the same ledger in sessionStorage. This avoids separate guest and server calculation implementations. Back up your existing database before deploying database changes. A separate PostgreSQL deployment must keep application tables private from direct public access.
+> 💡 Seeing “WalletWins listening on port 5173” means the server started. Open the app address even if the terminal does not print a clickable link.
