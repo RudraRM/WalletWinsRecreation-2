@@ -59,7 +59,7 @@ export function SummaryCards({ summary, isLoading, onSelect }: SummaryCardsProps
     {
       label: "Imported spend",
       value: formatCurrency(summary.monthlySpend),
-      subtitle: `Across ${summary.totalCards} card${summary.totalCards !== 1 ? "s" : ""}`,
+      subtitle: `Net of refunds · Across ${summary.totalCards} card${summary.totalCards !== 1 ? "s" : ""}`,
       icon: CreditCard,
       iconColor: "text-[var(--leaf)] dark:text-blue-400",
       bgAccent: "bg-emerald-600/10",

@@ -1,0 +1,30 @@
+import {chromium} from "playwright";
+import assert from "node:assert/strict";
+const browser=await chromium.launch({channel:"chrome"});
+try {
+ const page=await browser.newPage({baseURL:"http://127.0.0.1:5173"});
+ await page.goto("/login");
+ await page.getByLabel("Email",{exact:true}).fill("test@example.com");
+ await page.getByRole("button",{name:"Forgot password?",exact:true}).click();
+ await page.getByRole("button",{name:"Send reset link",exact:true}).click();
+ await page.getByRole("status").getByText(/If this address is eligible/).waitFor();
+ await page.getByRole("button",{name:"Back to sign in",exact:true}).click();
+ await page.reload();
+ await page.getByLabel("Email",{exact:true}).fill("test@example.com");
+ await page.getByRole("button",{name:"Resend confirmation",exact:true}).click();
+ await page.getByRole("status").getByText(/If this address is eligible/).waitFor();
+ await page.reload();
+ await page.getByLabel("Email",{exact:true}).fill("limited@example.com");
+ await page.getByRole("button",{name:"Resend confirmation",exact:true}).click();
+ await page.getByRole("status").getByText(/hourly limit/).waitFor();
+ await page.close();
+ const recovery=await browser.newPage({baseURL:"http://127.0.0.1:5173"});
+ await recovery.goto("/login#access_token=account-a&refresh_token=refresh&token_type=bearer&expires_in=3600&type=recovery");
+ await recovery.getByRole("button",{name:"Save new password",exact:true}).waitFor();
+ await recovery.getByLabel("Password",{exact:true}).fill("new-test-password");
+ await recovery.getByRole("button",{name:"Show password",exact:true}).click();
+ assert.equal(await recovery.getByLabel("Password",{exact:true}).getAttribute("type"),"text");
+ await recovery.getByRole("button",{name:"Save new password",exact:true}).click();
+ await recovery.waitForURL("**/onboard");
+ console.log("Recovery, email resend, rate limit message and visibility controls passed.");
+} finally {await browser.close();}

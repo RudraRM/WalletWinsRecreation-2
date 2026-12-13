@@ -3,6 +3,11 @@ import { pgTable, text, varchar, integer, real, timestamp, boolean } from "drizz
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+export const walletLedgers = pgTable("wallet_ledgers", {
+  ownerId: text("owner_id").primaryKey(),
+  payload: text("payload").notNull(),
+});
+
 export const creditCards = pgTable("credit_cards", {
   ownerId: text("owner_id"),
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

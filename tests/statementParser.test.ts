@@ -5,7 +5,7 @@ import { categorize } from "../shared/categorizer.ts";
 
 test("BofA skips summary and keeps quoted CSV fields", () => {
   const result = parse('Bank of America\nTotal,500\nPosted Date,Reference Number,Payee,Address,Amount\n01/05/2026,2,"Costco, Inc.",IL,"-1,252.42"\n01/06/2026,3,Store,TX,30\n01/07/2026,4,Transfer,IL,-20', "csv");
-  assert.deepEqual(result, { cardName: null, transactions: [
+  assert.deepEqual({cardName:result.cardName,transactions:result.transactions}, { cardName: null, transactions: [
     { id: "row-0", date: "2026-01-05", merchant: "Costco, Inc.", amount: 1252.42, category: "Groceries", paymentMode: "physical" }
   ] });
 });
@@ -42,4 +42,11 @@ test("negative text purchases, malformed dates and credit markers", () => {
 test("case insensitive and specific merchant rules", () => {
   assert.deepEqual(["Uber Eats", "UBER", "Trader Joe's", "whole foods", "Walgreens", "Netflix", "Chevron", "Airbnb"].map(name => categorize(name)),
     ["Dining", "Transit", "Groceries", "Groceries", "Drugstores", "Streaming", "Gas", "Travel"]);
+});
+
+test("parser exposes unread rows and includes reviewable refunds",()=>{
+ const result=parse("11/01/2026 Starbucks 6.75\n11/02/2026 Amazon Refund -2.00\n11/03/2026 unread row\n11/04/2026 Payment -100.00","txt",2026,true);
+ assert.deepEqual(result.transactions.map(t=>t.amount),[6.75,-2]);
+ assert.equal(result.skippedLines.length,1);
+ assert.ok(result.warnings.length>0);
 });

@@ -1,3 +1,6 @@
+import { useLedger, useRange } from "@/lib/ledger";
+import { RangeControls, LedgerManager } from "@/components/ledger-controls";
+import { statements as makeStatements } from "@shared/ledger";
 import { Brand } from "@/components/site-header";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -266,9 +269,9 @@ function StatementCard({
 
 export default function Statements() {
   const reduceMotion = useReducedMotion();
-  const { data: statements, isLoading } = useQuery<CardStatement[]>({
-    queryKey: ["/api/statements"],
-  });
+  const ledger=useLedger(), range=useRange(ledger.data);
+  const statements=ledger.data?makeStatements(range.state) as unknown as CardStatement[]:undefined;
+  const isLoading=ledger.isLoading;
 
   const maxSpend = statements
     ? Math.max(...statements.map((s) => s.totalSpend), 1)
@@ -305,6 +308,8 @@ export default function Statements() {
           </div>
         </div>
 
+        <RangeControls range={range}/>
+        {ledger.isError&&<p role="alert">Could not load statements. Refresh or sign in again.</p>}
         {!isLoading && totals && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {[
@@ -369,6 +374,7 @@ export default function Statements() {
             <Link href="/onboard"><Button className="mt-4">Upload a statement</Button></Link>
           </div>
         )}
+        <LedgerManager/>
       </motion.main>
 
       <footer className="wrap flex flex-wrap items-center justify-between gap-5 border-t py-8">

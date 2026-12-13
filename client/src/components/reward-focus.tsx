@@ -1,3 +1,4 @@
+import { useLedger, changeLedger } from "@/lib/ledger";
 import { categoryAdvice } from "@/lib/category-advice";
 import { motion } from "framer-motion";
 import { useState } from "react";
@@ -20,7 +21,7 @@ function summarize(transactions: Transaction[], cards: CreditCard[]) {
   const spending = new Map<string, Group>();
   const opportunities = new Map<string, Group>();
 
-  for (const tx of transactions) {
+  for (const tx of transactions.filter(t=>t.amount>0)) {
     const amount = Math.round(tx.amount * 100);
     const group = spending.get(tx.category) ?? { category: tx.category, spend: 0, extra: 0 };
     group.spend += amount;
@@ -83,6 +84,16 @@ function suggestions(rows: Transaction[]) {
 }
 
 function OptimizationPlan({ transactions }: { transactions: Transaction[] }) {
+  const {data:ledger}=useLedger();
+  const [feedbackError,setFeedbackError]=useState("");
+  const [showHidden,setShowHidden]=useState(false);
+  const [saving,setSaving]=useState(false);
+  async function feedback(key:string,value:string|null) {
+    setSaving(true);setFeedbackError("");
+    try{await changeLedger("PUT","/api/feedback",{key,value});}
+    catch(e){setFeedbackError(e instanceof Error?e.message:"Could not save feedback.");}
+    finally{setSaving(false);}
+  }
   const [percent, setPercent] = useState(10);
   const [selected, setSelected] = useState("");
   const [expanded, setExpanded] = useState(false);
@@ -97,10 +108,12 @@ function OptimizationPlan({ transactions }: { transactions: Transaction[] }) {
     key, merchant: rows[0].merchant, category: rows[0].category, tips: suggestions(rows),
     spend: rows.reduce((sum, t) => sum + Math.round(t.amount * 100), 0),
   })).sort((a,b) => b.tips.length - a.tips.length || b.spend - a.spend);
-  const flagged = items.filter(item => item.tips.length);
-  const active = items.find(item => item.key === selected) ?? items[0];
-  if (!active) return null;
-  const reduction = Math.round(active.spend * percent / 100);
+  const hidden=(key:string)=>["irrelevant","necessary"].includes(ledger?.feedback[key]??"");
+  const flagged = items.filter(item => item.tips.length && (showHidden||!hidden(item.key)));
+  const visible=(expanded?items:flagged).filter(i=>showHidden||!hidden(i.key));
+  const active = visible.find(item=>item.key===selected)??visible[0];
+
+  const reduction = Math.round((active?.spend??0) * percent / 100);
   return (
     <section className="min-w-0 md:col-span-2" data-testid="where-to-optimize">
       <h2 className="font-bold">Where to Optimize</h2>
@@ -108,7 +121,7 @@ function OptimizationPlan({ transactions }: { transactions: Transaction[] }) {
       <div className="grid gap-4 md:grid-cols-2">
         <div>
           <div className="max-h-80 space-y-2 overflow-y-auto">
-            {(expanded ? items : flagged).map(item => (
+            {visible.map(item => (
               <button key={item.key} type="button" aria-pressed={active.key === item.key}
                 onClick={() => setSelected(item.key)}
                 className="block w-full rounded-xl border bg-card p-3 text-left text-sm aria-pressed:border-primary">
@@ -121,25 +134,34 @@ function OptimizationPlan({ transactions }: { transactions: Transaction[] }) {
             {expanded ? "Show flagged only" : "Show all merchants"}
           </button>}
         </div>
-        <motion.div key={active.key} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} className="rounded-xl bg-card p-4 text-sm">
+        {active ? <motion.div key={active.key} initial={{opacity:0,y:8}} animate={{opacity:1,y:0}} className="rounded-xl bg-card p-4 text-sm">
           <h3 className="break-words font-bold">{active.merchant} · {money(active.spend)}</h3>
           {active.tips.map(tip => <p key={tip} className="mt-3">{tip}</p>)}
+          <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Tip feedback">
+            {(["useful","irrelevant","necessary"] as const).map(value=><button key={value} disabled={saving}
+              aria-pressed={ledger?.feedback[active.key]===value} className="rounded-lg border p-2 text-xs aria-pressed:bg-accent"
+              onClick={()=>void feedback(active.key,value)}>{value==="useful"?"Useful":value==="irrelevant"?"Not relevant":"Necessary purchase"}</button>)}
+            {ledger?.feedback[active.key]&&<button disabled={saving} className="underline text-xs" onClick={()=>void feedback(active.key,null)}>Reset feedback</button>}
+          </div>
           <p className="mt-4 text-xs text-muted-foreground">Optional spending reduction</p>
           <div className="my-2 flex gap-2">{[5,10,15].map(value =>
             <button key={value} aria-pressed={value === percent} onClick={() => setPercent(value)}
               className="rounded-lg bg-muted px-3 py-2 aria-pressed:bg-primary aria-pressed:text-primary-foreground">{value}%</button>)}</div>
           <p aria-live="polite">Target <strong>{money(active.spend - reduction)}</strong> to spend <strong>{money(reduction)} less</strong> over a similar period.</p>
-        </motion.div>
+        </motion.div> : <p className="text-sm">No tips remain in this view. Show hidden tips to reset your feedback.</p>}
       </div>
+      <button className="mt-3 text-sm underline" onClick={()=>setShowHidden(!showHidden)}>{showHidden?"Hide dismissed tips":"Show hidden tips"}</button>
+      <p role="status" className="text-sm">{feedbackError}</p>
     </section>
   );
 }
 
 export function RewardFocus({ transactions, cards }: { transactions: Transaction[]; cards: CreditCard[] }) {
+  const {data:tipLedger}=useLedger();
   const [selectedCategory, selectCategory] = useState("");
   const { best, categories } = summarize(transactions, cards);
   const focus = categories.find(c => c.category === selectedCategory) ?? best ?? categories[0];
-  const categoryRows = transactions.filter(t=>t.category===focus?.category);
+  const categoryRows = transactions.filter(t=>t.amount>0 && t.category===focus?.category && !["irrelevant","necessary"].includes(tipLedger?.feedback[JSON.stringify([t.category,t.merchant.trim().toLowerCase()])]??""));
   const showBest = best && best.category === focus?.category;
   if (!focus || focus.spend <= 0) return null;
   const metric = best ? "extra" : "spend";

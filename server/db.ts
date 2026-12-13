@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { PGlite } from "@electric-sql/pglite";
 import { drizzle as embeddedDrizzle } from "drizzle-orm/pglite";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -68,4 +69,7 @@ ALTER TABLE credit_cards ADD COLUMN IF NOT EXISTS owner_id text;
 ALTER TABLE insights ADD COLUMN IF NOT EXISTS owner_id text;
 COMMIT;`);
   }
+  await db.execute(sql`CREATE TABLE IF NOT EXISTS wallet_ledgers (
+    owner_id text PRIMARY KEY, payload text NOT NULL
+  )`);
 }

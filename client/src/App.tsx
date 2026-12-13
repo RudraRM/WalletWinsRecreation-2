@@ -16,8 +16,8 @@ import Statements from "@/pages/statements";
 import Onboard from "@/pages/onboard";
 
 function ProtectedRoute({ children }: { children: ReactNode }) {
-  const { isAuthenticated } = useAuth();
-  return isAuthenticated ? <>{children}</> : <Redirect to="/login" replace />;
+  const { isAuthenticated, recovering } = useAuth();
+  return isAuthenticated && !recovering ? <>{children}</> : <Redirect to="/login" replace />;
 }
 
 function Router() {

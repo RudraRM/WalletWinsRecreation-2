@@ -1,3 +1,5 @@
+import { useLedger } from "@/lib/ledger";
+import { duplicateRows, day } from "@shared/ledger";
 import { useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useMutation } from "@tanstack/react-query";
@@ -30,6 +32,11 @@ function formatCurrency(value: number) {
 }
 
 export default function Onboard() {
+  const ledger=useLedger();
+  const [diagnostics,setDiagnostics]=useState<{warnings:string[];skippedLines:string[]}>({warnings:[],skippedLines:[]});
+  const [decisions,setDecisions]=useState<Record<string,string>>({});
+  const [expected,setExpected]=useState("");
+  const [confirmed,setConfirmed]=useState(false);
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const reduceMotion = useReducedMotion();
@@ -60,12 +67,15 @@ export default function Onboard() {
     setAnalyzing(true);
     try {
       const text = await readStatementText(file, extension);
-      const { cardName: detectedName, transactions: parsed } = readStructuredStatement(text, extension);
+      const result=readStructuredStatement(text, extension, new Date().getUTCFullYear(), true);
+      const { cardName: detectedName, transactions: parsed }=result;
+      setDiagnostics(result);setDecisions({});setConfirmed(false);setExpected("");
       const categories = Array.from(new Set(parsed.map((transaction) => transaction.category)));
       setFileName(file.name);
       setCardName(detectedName ?? "");
       setTransactions(parsed);
-      setCategoryRates(Object.fromEntries(categories.map((category) => [category, "1"] as const)));
+      const known=ledger.data?.cards.find(c=>c.name.toLowerCase()===(detectedName??"").toLowerCase());
+      setCategoryRates(Object.fromEntries(categories.map(category=>[category,String(ledger.data?.categories.find(c=>c.cardId===known?.id&&c.category===category)?.rewardRate??known?.baseRate??1)])));
       setStep("review");
     } catch (error) {
       toast({
@@ -85,15 +95,19 @@ export default function Onboard() {
       const rates = Object.fromEntries(Object.entries(categoryRates).map(([category, value]) => [category, Number(value)]));
       const response = await apiRequest("POST", "/api/statements/import", {
         card: { name: cardName.trim() },
-        transactions: transactions.map(({ date, merchant, category, amount }) => ({ date, merchant, category, amount })),
+        transactions: transactions.map(({ id, date, merchant, category, amount, refundOf }) => ({ clientId:id, date, merchant, category, amount, refundOf })),
+        decisions:transactions.map(t=>decisions[t.id]),fileName,
         categoryRates: rates,
       });
-      return response.json() as Promise<{ importedCount: number; duplicateCount: number }>;
+      const result=await response.json();
+      if(result.reviewRequired) throw new Error("Possible duplicates were found. Reload the review and choose Keep or Skip for each match.");
+      return result as { importedCount: number; duplicateCount: number };
     },
     onSuccess: (result) => {
       setImportResult(result);
       setStep("done");
       [
+        "/api/ledger",
         "/api/cards",
         "/api/transactions",
         "/api/categories",
@@ -127,8 +141,14 @@ export default function Onboard() {
     const rate = Number(value);
     return value.trim() !== "" && Number.isFinite(rate) && rate >= 0 && rate <= 100;
   });
-  const canImport = cardName.trim().length > 0 && transactions.length > 0 && rateValuesValid;
-  const totalSpend = transactions.reduce((total, transaction) => total + transaction.amount, 0);
+  const card=ledger.data?.cards.find(c=>c.name.toLowerCase()===cardName.trim().toLowerCase());
+  const prior=ledger.data?.transactions.filter(t=>t.cardId===card?.id)??[];
+  const matches=duplicateRows(prior,transactions);
+  const resolved=matches.every((match,i)=>!match||["keep","skip"].includes(decisions[transactions[i].id]));
+  const validRows=transactions.every(t=>{try{day(t.date);return !!t.merchant.trim()&&Number.isFinite(t.amount)&&t.amount!==0&&(t.amount>0||!!t.refundOf);}catch{return false;}});
+  const canImport = resolved && validRows && confirmed && !ledger.isLoading && !ledger.isError && cardName.trim().length > 0 && transactions.length > 0 && rateValuesValid;
+  const totalSpend = transactions.reduce((total, transaction) => total + Math.max(0,transaction.amount), 0);
+  const mismatch=expected!==""&&Math.abs(Number(expected)-totalSpend)>.009;
 
   return (
     <div className="min-h-screen bg-background">
@@ -221,7 +241,12 @@ export default function Onboard() {
               <CardContent className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2 sm:col-span-2">
                   <Label htmlFor="cardName">Card name</Label>
-                  <Input id="cardName" value={cardName} onChange={(event) => setCardName(event.target.value)} maxLength={100} placeholder="Enter your card name if the statement omits it" data-testid="input-card-name" />
+                  <Input id="cardName" value={cardName} list="known-cards" onChange={(event) => {
+                    setCardName(event.target.value);setConfirmed(false);
+                    const known=ledger.data?.cards.find(c=>c.name.toLowerCase()===event.target.value.trim().toLowerCase());
+                    if(known) setCategoryRates(Object.fromEntries(usedCategories.map(category=>[category,String(ledger.data?.categories.find(c=>c.cardId===known.id&&c.category===category)?.rewardRate??known.baseRate??0)])));
+                  }} maxLength={100} placeholder="Enter your card name if the statement omits it" data-testid="input-card-name" />
+                  <datalist id="known-cards">{ledger.data?.cards.map(c=><option key={c.id} value={c.name}/>)}</datalist>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">
                   {fileName} · {transactions.length} purchases · {formatCurrency(totalSpend)} total spend
@@ -232,7 +257,7 @@ export default function Onboard() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg">Reward rates by category</CardTitle>
-                <p className="text-xs leading-relaxed text-muted-foreground">Rates start at 1%. Set your card's actual earn rate for each category; transaction files generally do not include rewards data.</p>
+                <p className="text-xs leading-relaxed text-muted-foreground">New cards start at 1%. Changing an existing category rate recalculates all imported history for that card. Set your card's actual earn rate for each category; transaction files generally do not include rewards data.</p>
               </CardHeader>
               <CardContent className="grid gap-3 sm:grid-cols-2">
                 {Object.entries(categoryRates).map(([category, rate]) => (
@@ -277,7 +302,7 @@ export default function Onboard() {
                         <SelectContent>{CATEGORIES.map((category) => <SelectItem key={category} value={category}>{category}</SelectItem>)}</SelectContent>
                       </Select>
                       <div className="flex items-center gap-1">
-                        <span className="min-w-16 text-right text-sm font-semibold tabular-nums">{formatCurrency(transaction.amount)}</span>
+                        <Input aria-label={"Amount row "+(index+1)} type="number" step=".01" className="w-24" value={transaction.amount} onChange={e=>{setConfirmed(false);setTransactions(rows=>rows.map(t=>t.id===transaction.id?{...t,amount:Number(e.target.value)}:t));}}/>
                         <Button size="icon" variant="ghost" onClick={() => removeTransaction(transaction.id)} aria-label={`Remove ${transaction.merchant}`} data-testid={`button-remove-transaction-${index}`}>
                           <Trash2 className="h-4 w-4 text-muted-foreground" />
                         </Button>
@@ -288,6 +313,15 @@ export default function Onboard() {
               </CardContent>
             </Card>
 
+            <Card><CardContent className="space-y-3 pt-6 text-sm">
+              <h2 className="font-bold">Check extraction before saving</h2>
+              {diagnostics.warnings.map(w=><p key={w}>{w}</p>)}
+              {diagnostics.skippedLines.length>0&&<details><summary>Unread rows ({diagnostics.skippedLines.length})</summary><pre className="max-h-48 overflow-auto whitespace-pre-wrap text-xs">{diagnostics.skippedLines.join("\n")}</pre></details>}
+              <p>Purchases {formatCurrency(totalSpend)} · Refunds {formatCurrency(transactions.reduce((s,t)=>s+Math.min(0,t.amount),0))}</p>
+              <label className="block">Statement purchase total (optional)<Input type="number" min="0" step=".01" value={expected} onChange={e=>{setExpected(e.target.value);setConfirmed(false);}}/></label>
+              {mismatch&&<p role="alert">The purchase total differs from your statement. Correct the rows or confirm that you have reviewed the difference.</p>}
+              <label className="flex items-start gap-2"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>I checked the dates, amounts, credits and purchase total against my statement.</label>
+            </CardContent></Card>
             <div className="flex flex-wrap gap-3">
               <Button variant="outline" onClick={() => setStep("upload")}><ArrowLeft className="h-4 w-4" /> Back</Button>
               <Button className="flex-1" disabled={!canImport || importMutation.isPending} onClick={() => importMutation.mutate()} data-testid="button-submit-import">
