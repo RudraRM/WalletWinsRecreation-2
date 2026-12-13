@@ -23,6 +23,7 @@ export async function registerRoutes(httpServer:Server,app:Express):Promise<Serv
           state=emptyLedger();
           state.cards=await legacy.getCards();
           state.categories=await legacy.getCategories();
+          state.rewards=await legacy.getRewards();state.insights=await legacy.getInsights();
           state.transactions=(await legacy.getTransactions()).map(t=>({...t,date:t.date.toISOString(),importId:"legacy-"+t.cardId}));
           state.batches=state.cards.map(c=>({id:"legacy-"+c.id,name:"Earlier imports — "+c.name,cardId:c.id,
             createdAt:new Date().toISOString(),count:state.transactions.filter(t=>t.cardId===c.id).length}));

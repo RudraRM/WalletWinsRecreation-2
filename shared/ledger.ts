@@ -1,9 +1,10 @@
-import type { CreditCard, RewardCategory, Transaction } from "./schema";
+import type { CreditCard, RewardCategory, Transaction, Reward, Insight } from "./schema";
 export type Card = CreditCard & { baseRate?: number };
 export type Row = Omit<Transaction,"date"> & { date: string; importId?: string; refundOf?: string | null };
 export type Batch = { id:string; name:string; createdAt:string; cardId:string; count:number; deleted?:boolean; rows?:Row[] };
 export interface Ledger {
   cards: Card[]; categories: RewardCategory[]; transactions: Row[]; batches: Batch[];
+  rewards?:Reward[]; insights?:Insight[];
   feedback: Record<string,"useful"|"irrelevant"|"necessary">;
 }
 export const emptyLedger = (): Ledger => ({cards:[],categories:[],transactions:[],batches:[],feedback:{}});
@@ -91,7 +92,7 @@ export function summary(state:Ledger) {
   const spend=round(state.transactions.reduce((s,t)=>s+t.amount,0));
   return {totalRewardsEarned:earned,monthlySpend:spend,totalCards:state.cards.length,
     rewardRate:spend>0?earned/spend*100:0,missedRewards:round(state.transactions.filter(t=>t.amount>0&&t.optimalRewards!=null).reduce((s,t)=>s+Math.max(0,t.optimalRewards!-t.rewardsEarned),0)),
-    expiringRewardsCount:0,expiringRewardsValue:0};
+    expiringRewardsCount:state.rewards?.filter(r=>r.isExpiringSoon).length??0,expiringRewardsValue:state.rewards?.filter(r=>r.isExpiringSoon).reduce((s,r)=>s+r.amount,0)??0};
 }
 export function statements(state:Ledger) {
   return state.cards.map(card=>{
@@ -112,7 +113,8 @@ export function ledgerRequest(state:Ledger,method:string,path:string,input:any={
       case "/api/transactions":return state.transactions;
       case "/api/dashboard/summary":return summary(state);
       case "/api/statements":return statements(state);
-      case "/api/rewards":case "/api/insights":return [];
+      case "/api/rewards":return state.rewards??[];
+      case "/api/insights":return state.insights??[];
       default:throw new Error("Unknown page.");
     }
   }
