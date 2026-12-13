@@ -42,7 +42,7 @@ function formatCurrency(value: number) {
 
 function StatementSkeleton() {
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div className="statement-grid grid grid-cols-1 md:grid-cols-2 gap-6">
       {[1, 2, 3, 4].map((i) => (
         <div key={i} className="rounded-xl border border-border bg-card p-5 animate-pulse">
           <div className="flex items-center gap-3 mb-4">
@@ -294,7 +294,7 @@ export default function Statements() {
         initial={reduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="workspace mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6"
+        className="workspace statements-workspace mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6"
       >
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>

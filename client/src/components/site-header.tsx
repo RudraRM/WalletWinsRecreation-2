@@ -18,7 +18,7 @@ export function SiteHeader() {
   const [path] = useLocation();
   const { toast } = useToast();
   return (
-    <header className="mast">
+    <header className={user ? "mast mast-app" : "mast"}>
       <div className="wrap mast-row">
         <Brand />
         {user ? (
