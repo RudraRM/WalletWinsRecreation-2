@@ -1,3 +1,4 @@
+import { isGuest, guestRequest } from "./guest";
 import { authHeaders } from "./supabase";
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
@@ -13,6 +14,7 @@ export async function apiRequest(
   url: string,
   data?: unknown | undefined,
 ): Promise<Response> {
+  if (isGuest()) return guestRequest(method, url, data);
   const res = await fetch(url, {
     method,
     headers: { ...await authHeaders(), ...(data ? { "Content-Type": "application/json" } : {}) },
@@ -30,6 +32,7 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey, signal }) => {
+    if (isGuest()) return guestRequest("GET", queryKey.join("/")).json();
     const res = await fetch(queryKey.join("/") as string, {
       signal, headers: await authHeaders(),
       credentials: "include",

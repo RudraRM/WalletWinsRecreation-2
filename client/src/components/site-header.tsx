@@ -14,7 +14,7 @@ export function Brand() {
 const links = [["/onboard", "Upload Statement"], ["/dashboard", "Dashboard"], ["/statements", "Statements"]];
 
 export function SiteHeader() {
-  const { user, signOut } = useAuth();
+  const { user, signOut, isGuest, continueAsGuest } = useAuth();
   const [path] = useLocation();
   const { toast } = useToast();
   return (
@@ -41,8 +41,8 @@ export function SiteHeader() {
           {user ? (
             <button className="pill compact" onClick={() => signOut().catch(() =>
               toast({ title: "Could not clear saved session", description: "Clear site data before reloading.", variant: "destructive" })
-            )}>Sign Out <LogOut size={15}/></button>
-          ) : path !== "/login" && <Link className="pill compact" href="/login">Sign In <ArrowUpRight size={17}/></Link>}
+            )}>{isGuest ? "End guest session" : "Sign Out"} <LogOut size={15}/></button>
+          ) : path !== "/login" && <><button className="text-xs font-medium" onClick={continueAsGuest}>No sign in</button><Link className="pill compact" href="/login">Sign In <ArrowUpRight size={17}/></Link></>}
         </div>
       </div>
     </header>

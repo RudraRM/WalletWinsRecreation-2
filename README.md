@@ -53,3 +53,7 @@ Supabase handles identity. Express verifies bearer tokens with Supabase before a
 - `/statements` — Spending breakdown by card and category
 
 The dashboard estimates rewards from category rates the user enters. It does not provide financial advice or guarantee rewards from a card issuer.
+
+## Guest access
+
+Choose No sign in in the header or Continue without signing in on the login page. Guest imports, rates and calculations use sessionStorage in the current tab. Reloading keeps them, while closing the tab normally ends storage. End guest session explicitly clears it. Browser session restoration may restore tab storage. Data never reaches the account API and does not transfer to an account. Storage limits may prevent very large guest imports.

@@ -70,6 +70,27 @@ try {
     await page.getByTestId("button-sign-in").waitFor();
     await page.close();
   }
+  const guest = await browser.newPage({baseURL:"http://127.0.0.1:5173"});
+  const financial = [];
+  guest.on("request", req => { if (/\/api\/(cards|categories|transactions|statements|dashboard)/.test(req.url())) financial.push(req.url()); });
+  await guest.goto("/login");
+  await guest.getByRole("button",{name:"Continue without signing in"}).click();
+  await guest.waitForURL("**/onboard");
+  await guest.getByTestId("input-statement-file").setInputFiles({
+    name:"guest.csv",mimeType:"text/csv",buffer:Buffer.from("Date,Description,Amount\n01/01/2026,Starbucks,10")
+  });
+  await guest.getByTestId("input-card-name").fill("Guest only");
+  await guest.getByTestId("button-submit-import").click();
+  await guest.getByTestId("button-go-dashboard").click();
+  await guest.getByTestId("where-to-optimize").waitFor();
+  await guest.reload();
+  await guest.getByTestId("where-to-optimize").waitFor();
+  await guest.getByRole("link",{name:"Statements",exact:true}).click();
+  await guest.getByText("Guest only",{exact:true}).waitFor();
+  await guest.getByRole("button",{name:"End guest session"}).click();
+  assert.equal(await guest.evaluate(()=>sessionStorage.getItem("walletwins.guest-data")),null);
+  assert.deepEqual(financial,[]);
+  await guest.close();
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
