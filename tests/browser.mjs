@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 const browser = await chromium.launch({ channel: "chrome" });
 const errors = [];
 try {
-  for (const width of [1440, 768, 390, 320]) {
+  for (const width of [1920, 1440, 768, 390, 320]) {
     const page = await browser.newPage({
       viewport: { width, height: 900 },
       reducedMotion: width === 390 ? "reduce" : "no-preference",
@@ -74,6 +74,10 @@ try {
     await page.getByRole("combobox",{name:"Comparison category"}).selectOption("Dining");
     await page.getByTestId("category-advice").getByText(/drink from home/).waitFor();
     assert.notEqual(await page.getByTestId("category-advice").innerText(), travelAdvice);
+    const bounds=await page.locator(".dashboard-workspace").boundingBox();
+    assert.ok(bounds && bounds.width>=width-2,"Dashboard must use the viewport width");
+    const brand=await page.locator(".mast-app .brand").boundingBox();
+    assert.ok(brand && brand.x<=Math.max(49,width*.023),"Navigation must start at the page gutter");
     await capture("dashboard");
     await page.getByRole("link", { name:"Statements", exact:true }).click();
     await page.getByText("Spending by card", {exact:true}).waitFor();

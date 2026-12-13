@@ -79,7 +79,7 @@ export function CreditCardsSection({ cards, categories, isLoading }: CreditCards
           <CardTitle className="text-lg">Your Cards</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          <div className="wallet-card-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
             {[...Array(3)].map((_, i) => (
               <Skeleton key={i} className="aspect-[1.6/1] rounded-xl" />
             ))}
@@ -100,7 +100,7 @@ export function CreditCardsSection({ cards, categories, isLoading }: CreditCards
         </Badge>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        <div className="wallet-card-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {cards.map((card) => (
             <CreditCardVisual
               key={card.id}

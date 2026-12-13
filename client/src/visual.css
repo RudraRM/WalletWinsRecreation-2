@@ -299,3 +299,76 @@ input,button[role=combobox]{border-radius:11px!important}
   #dashboard-tabs [role=tablist]{display:flex;overflow-x:auto;justify-content:flex-start}
   #dashboard-tabs [role=tab]{flex:1;flex-shrink:0;min-width:54px;font-size:11px;padding:12px 7px}
 }
+
+/* The app uses the viewport; marketing sections keep their reading width. */
+.mast-app {
+  --app-gutter:clamp(16px,2.2vw,48px);
+}
+.mast-app .mast-row {
+  width:100%;max-width:none;margin:0;
+  min-height:76px;padding-inline:var(--app-gutter);
+  justify-content:flex-start;gap:clamp(16px,1.8vw,32px);
+}
+.mast-app .brand {flex-shrink:0}
+.mast-app .work-nav {gap:4px;justify-content:flex-start}
+.mast-app .work-nav a {padding:12px 18px;font-size:15px}
+.mast-app .account-email {margin-left:0;text-align:left}
+.mast-app .mast-actions {margin-left:0;flex-shrink:0}
+.workspace {
+  --app-gutter:clamp(16px,2.2vw,48px);
+  width:100%;max-width:none;margin-inline:0;
+  padding:clamp(24px,2.5vw,44px) var(--app-gutter) 48px;
+}
+.workspace h1 {font-size:clamp(32px,2.8vw,52px)}
+.workspace .metric [data-testid^=text-value] {font-size:clamp(30px,2.5vw,46px)}
+.dashboard-workspace #dashboard-tabs {width:100%}
+.dashboard-workspace #dashboard-tabs>[role=tablist] {width:100%;min-height:54px;padding:6px}
+.dashboard-workspace #dashboard-tabs [role=tab] {min-height:42px;font-size:14px}
+.dashboard-workspace .dashboard-pair {
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start;
+}
+.dashboard-pair>.shadcn-card {min-width:0}
+.dashboard-pair [data-testid=chart-rewards-by-card] {height:clamp(280px,32vh,420px)}
+.dashboard-pair .wallet-card-grid {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start;
+}
+.wallet-card-grid>[data-testid^=card-credit] {width:100%;max-width:none}
+.dashboard-workspace [data-testid=reward-focus] {padding:clamp(20px,2vw,32px);gap:32px}
+.dashboard-workspace [data-testid=reward-focus]>div:first-child>p {max-width:72ch}
+.dashboard-workspace [data-testid=reward-focus]>figure {align-self:stretch;display:flex;flex-direction:column;justify-content:center}
+.dashboard-workspace [data-testid=where-to-optimize]>div {gap:24px}
+.dashboard-workspace [data-testid=where-to-optimize]>div>div:first-child {min-width:0}
+.dashboard-workspace .spending-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.statements-workspace .statement-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.workspace+footer.wrap {width:100%;max-width:none;margin:0;padding-inline:clamp(16px,2.2vw,48px)}
+@media(min-width:1800px) {
+  .dashboard-workspace .dashboard-pair {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .dashboard-pair .wallet-card-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+  .workspace .shadcn-card>div:first-child {padding-top:28px}
+}
+@media(max-width:1100px) {
+  .mast-app .mast-row {gap:12px;flex-wrap:wrap;padding-block:12px}
+  .mast-app .work-nav {order:4;width:100%;justify-content:flex-start}
+  .mast-app .work-nav a {font-size:14px}
+  .mast-app .account-email {margin-left:auto}
+}
+@media(max-width:900px) {
+  .dashboard-workspace .dashboard-pair {grid-template-columns:minmax(0,1fr)}
+  .dashboard-workspace [data-testid=reward-focus] {gap:24px}
+  .dashboard-pair [data-testid=chart-rewards-by-card] {height:300px}
+}
+@media(max-width:640px) {
+  .mast-app .mast-row>.brand {margin:0}
+  .mast-app .mast-actions {margin-left:auto}
+  .mast-app .account-email {margin-left:0}
+  .mast-app .work-nav {justify-content:flex-start}
+  .mast-app .work-nav a {flex:1;text-align:center;padding:12px 6px;font-size:12px}
+  .dashboard-workspace #dashboard-tabs [role=tab] {font-size:12px;min-width:58px;padding-inline:6px}
+  .dashboard-workspace [data-testid=reward-focus] {padding:16px;gap:20px}
+  .dashboard-workspace [data-testid=reward-focus]>figure {display:block}
+  .dashboard-pair [data-testid=chart-rewards-by-card] {height:260px}
+}
+
+@media(min-width:901px) {
+  .dashboard-workspace .dashboard-pair.single-card {grid-template-columns:minmax(0,1fr) minmax(300px,440px)}
+}

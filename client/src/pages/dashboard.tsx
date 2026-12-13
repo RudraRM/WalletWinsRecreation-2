@@ -38,7 +38,7 @@ export default function Dashboard() {
         initial={reduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4, ease: "easeOut" }}
-        className="workspace mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6"
+        className="workspace dashboard-workspace mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6"
       >
         <div>
           <div className="eyebrow">Wallet overview</div>
@@ -84,7 +84,7 @@ export default function Dashboard() {
               {tab !== "Overview" && <h2 className="text-xl font-bold">{tab === "Manage" ? "Manage your data" : tab === "Spending" ? "Spending by category" : tab === "Rewards" ? "Rewards by card and purchase" : "Opportunities to review"}</h2>}
               {tab === "Manage" && <LedgerManager/>}
               {tab === "Rewards" && <AnnualValue/>}
-              {tab === "Spending" && <div className="grid gap-3 sm:grid-cols-3">
+              {tab === "Spending" && <div className="spending-grid grid gap-3 sm:grid-cols-3">
                 {Object.entries((transactions ?? []).reduce<Record<string,number>>((totals,t) => {
                   totals[t.category] = (totals[t.category] ?? 0) + t.amount;
                   return totals;
@@ -97,7 +97,7 @@ export default function Dashboard() {
               <RewardFocus transactions={transactions} cards={cards} />
             ) : null}
             </>}
-            {(tab === "Overview" || tab === "Rewards") && <div className={cards?.length === 1 ? "pair" : "space-y-6"}>
+            {(tab === "Overview" || tab === "Rewards") && <div className={cards?.length === 1 ? "dashboard-pair single-card" : "dashboard-pair"}>
               <RewardChart cards={cards} isLoading={cardsLoading} />
               <CreditCardsSection cards={cards} categories={categories} isLoading={cardsLoading || categoriesLoading} />
             </div>}
