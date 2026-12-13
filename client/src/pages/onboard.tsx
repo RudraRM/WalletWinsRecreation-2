@@ -297,11 +297,14 @@ export default function Onboard() {
                   {transactions.map((transaction, index) => (
                     <div className="review-line grid grid-cols-[1fr_auto_auto] items-center gap-3 rounded-lg border p-3" key={transaction.id}>
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium">{transaction.merchant}</p>
+                        <label className="block text-xs text-muted-foreground" htmlFor={"merchant-"+transaction.id}>Merchant name</label>
+                        <Input id={"merchant-"+transaction.id} aria-label={"Merchant row "+(index+1)} maxLength={200}
+                          value={transaction.merchant} placeholder="Enter merchant name"
+                          onChange={e=>{setConfirmed(false);setTransactions(rows=>rows.map(t=>t.id===transaction.id?{...t,merchant:e.target.value}:t));}}/>
                         <p className="mt-0.5 text-xs text-muted-foreground">{new Date(`${transaction.date}T12:00:00`).toLocaleDateString()}</p>
                       </div>
                       <Select value={transaction.category} onValueChange={(value) => updateTransaction(transaction.id, "category", value)}>
-                        <SelectTrigger className="w-32" aria-label={`Category for ${transaction.merchant}`}><SelectValue /></SelectTrigger>
+                        <SelectTrigger className="h-auto min-h-11 w-44 py-2 [&>span]:line-clamp-none [&>span]:min-w-0 [&>span]:truncate [&>span]:leading-6" aria-label={`Category for ${transaction.merchant}`}><SelectValue /></SelectTrigger>
                         <SelectContent>{CATEGORIES.map((category) => <SelectItem key={category} value={category}>{category}</SelectItem>)}</SelectContent>
                       </Select>
                       <div className="flex items-center gap-1">

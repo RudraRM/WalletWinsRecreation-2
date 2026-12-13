@@ -94,10 +94,17 @@ try {
     name:"guest.csv",mimeType:"text/csv",buffer:Buffer.from("Date,Description,Amount\n01/01/2026,Starbucks,10")
   });
   await guest.getByTestId("input-card-name").fill("Guest only");
+  await guest.getByLabel("Merchant row 1",{exact:true}).fill("Starbucks Guest");
+  const category=guest.getByRole("combobox",{name:"Category for Starbucks Guest",exact:true});
+  const textSize=await category.locator(":scope > span").first().evaluate(el=>({
+    height:el.getBoundingClientRect().height,line:parseFloat(getComputedStyle(el).lineHeight),
+  }));
+  assert.ok(textSize.height>=textSize.line,"Category text must have room for descenders");
   await guest.getByRole("checkbox").check();
   await guest.getByTestId("button-submit-import").click();
   await guest.waitForURL("**/dashboard");
   await guest.getByTestId("where-to-optimize").waitFor();
+  await guest.getByText("Starbucks Guest",{exact:true}).first().waitFor();
   await guest.reload();
   await guest.getByTestId("where-to-optimize").waitFor();
   await guest.getByRole("link",{name:"Statements",exact:true}).click();
