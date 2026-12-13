@@ -98,7 +98,7 @@ function OptimizationPlan({ transactions }: { transactions: Transaction[] }) {
   const [selected, setSelected] = useState("");
   const [expanded, setExpanded] = useState(false);
   const groups = new Map<string, Transaction[]>();
-  for (const tx of transactions) {
+  for (const tx of transactions.filter(t=>t.amount>0)) {
     const key = JSON.stringify([tx.category, tx.merchant.trim().toLowerCase()]);
     const group = groups.get(key) ?? [];
     group.push(tx);
