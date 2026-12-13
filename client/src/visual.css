@@ -252,3 +252,36 @@ input,button[role=combobox]{border-radius:11px!important}
   [data-testid^=button-category] .mr-3{margin-right:3px}
   [data-testid=where-to-optimize]{padding:14px}
 }
+
+/* Responsive workspace controls and readable phone layouts. */
+.workspace, .workspace section, .workspace figure, .workspace .shadcn-card {min-width:0}
+.workspace p, .workspace h2, .workspace h3 {overflow-wrap:anywhere}
+#dashboard-tabs {scroll-margin-top:180px}
+#dashboard-tabs [role=tablist] {width:100%}
+#dashboard-tabs [role=tab] {min-height:44px}
+[aria-label="Spending reduction"] button, [data-testid=where-to-optimize] button {min-height:44px}
+[data-testid=category-advice] {max-width:100%}
+@media(max-width:640px) {
+  input,select,textarea {font-size:16px!important}
+  .mast-row {flex-wrap:wrap;gap:10px;padding-block:12px}
+  .mast-actions {margin-left:auto;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .mast-actions>a,.mast-actions>button {min-height:44px}
+  .work-nav {overflow-x:auto;justify-content:space-between;max-width:100%;gap:2px}
+  .work-nav a {min-height:44px;padding:12px 8px}
+  .workspace .shadcn-card>div {min-width:0}
+  [data-testid=reward-focus] {padding:16px;gap:20px}
+  [data-testid=where-to-optimize]>div {grid-template-columns:minmax(0,1fr)}
+  [data-testid=where-to-optimize] strong {overflow-wrap:anywhere}
+  [data-testid^=card-statement] {min-width:0}
+  [data-testid^=button-category] {display:grid;grid-template-columns:16px minmax(0,1fr) auto auto auto}
+  [data-testid^=button-category] span {min-width:0;overflow-wrap:anywhere}
+  [data-testid^=row-transaction] {flex-wrap:wrap;gap:8px}
+}
+@media(max-width:380px) {
+  .mast-actions {width:100%;justify-content:space-between}
+  .mast-row>.brand {margin:auto}
+  .account-email {overflow-wrap:anywhere}
+  #dashboard-tabs [role=tab] {font-size:11px;padding-inline:4px}
+  .workspace {padding-inline:12px}
+  [data-testid^=card-statement]>div {padding:12px}
+}
