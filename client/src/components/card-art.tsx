@@ -50,7 +50,7 @@ export function CardArt() {
         <motion.div className="plastic signature" initial={{ opacity: 0, rotate: 1, y: 38 }}
           animate={{ opacity: 1, rotate: -12, y: 0 }} transition={{ duration: .85, ease: "easeOut" }}>
           <Engraving/>
-          <div className="imprint"><img src="/walletwins-icon.svg" alt=""/> WalletWins</div>
+          <div className="imprint"><img src="/pocket-perks.svg" alt=""/> Pocket Perks</div>
           <Wifi className="contactless"/><Chip/>
           <div className="number">••••　••••　••••　4829</div>
           <div className="cardholder">ALEX MORGAN</div>

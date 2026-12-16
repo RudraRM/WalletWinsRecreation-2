@@ -36,7 +36,7 @@ export function HowItWorks() {
   return (
     <Card data-testid="card-how-it-works">
       <CardHeader className="pb-4">
-        <CardTitle className="text-lg">How WalletWins works</CardTitle>
+        <CardTitle className="text-lg">How Pocket Perks works</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

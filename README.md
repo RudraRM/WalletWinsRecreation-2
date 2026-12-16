@@ -1,4 +1,4 @@
-# WalletWins
+# Pocket Perks
 
 - 💳 **Your cards, one dashboard** — See spending, estimated rewards, and opportunities across the cards you track.
 - 📄 **Flexible statement imports** — Upload digital PDFs, TXT, CSV, OFX, or QFX files.
@@ -49,7 +49,7 @@ Matching dates, merchants, and amounts do not always mean a duplicate. Choose **
 
 | Page | What you can do |
 | --- | --- |
-| `/` | Explore WalletWins and its interactive example. |
+| `/` | Explore Pocket Perks and its interactive example. |
 | `/login` | Sign in, create an account, recover a password, or continue as a guest. |
 | `/onboard` | Upload, review, and import a statement. |
 | `/dashboard` | Explore rewards, spending, tips, and management tools. |
@@ -57,11 +57,11 @@ Matching dates, merchants, and amounts do not always mean a duplicate. Choose **
 
 ## 🔒 Understand your data
 
-**Account mode** uses Supabase for identity. The WalletWins server verifies your session and keeps imports separate by account. The original statement file stays in your browser. Confirmed transactions, card details, rates, and tip feedback are saved to the application's database.
+**Account mode** uses Supabase for identity. The Pocket Perks server verifies your session and keeps imports separate by account. The original statement file stays in your browser. Confirmed transactions, card details, rates, and tip feedback are saved to the application's database.
 
 **Guest mode** keeps imports and calculations in the current tab's session storage. Reloading retains them. **End guest session** clears them, and closing the tab normally clears them too. Browser session restoration may recover tab storage. Guest data does not transfer to an account, and browser storage limits can restrict large imports.
 
-By default, WalletWins creates an embedded PostgreSQL database in `.walletwins-data/`. Supabase Auth does not automatically move that database into Supabase. To use a separate PostgreSQL database, configure `DATABASE_URL`, run `npm run db:push`, and keep the application tables private.
+By default, Pocket Perks creates an embedded PostgreSQL database in `.walletwins-data/`. Supabase Auth does not automatically move that database into Supabase. To use a separate PostgreSQL database, configure `DATABASE_URL`, run `npm run db:push`, and keep the application tables private.
 
 Existing account data is copied on first access into a per-account `wallet_ledgers` record. Earlier imports are grouped by card because the old schema did not record individual import IDs. The original tables remain as a migration backup. Back up your database before deploying data changes.
 
@@ -78,7 +78,7 @@ Existing account data is copied on first access into a per-account `wallet_ledge
 
 Deleted imports remain recoverable through **Undo**. Removing an import from totals is not permanent data erasure.
 
-WalletWins provides estimates from your inputs. Actual issuer rules and awarded rewards may differ.
+Pocket Perks provides estimates from your inputs. Actual issuer rules and awarded rewards may differ.
 
 ## 🧰 Built with
 
@@ -88,7 +88,7 @@ Manrope and Instrument Serif are bundled locally with their OFL licenses in `cli
 
 ---
 
-## 💻 Run WalletWins
+## 💻 Run Pocket Perks
 
 ### Before you start
 
@@ -115,7 +115,7 @@ Use a publishable key. Never use a secret or service-role key in these fields.
 
 In Supabase Authentication, enable Email sign-in. For local development, set the Site URL to `http://localhost:5173` and allow `http://localhost:5173/login` as a redirect URL. If you open the app through a different address, use that address and its `/login` path instead.
 
-Email confirmation, password resets, and resend requests depend on your Supabase project's email settings and sending limits. Restart WalletWins after changing `.env.local`.
+Email confirmation, password resets, and resend requests depend on your Supabase project's email settings and sending limits. Restart Pocket Perks after changing `.env.local`.
 
 ### 🍎 macOS
 
@@ -216,4 +216,4 @@ Press **Control + C** in the running terminal to stop the server on any platform
 
 If port 5173 is busy, set `PORT=5174` in `.env.local`, restart, and open the matching local or forwarded port. Update Supabase redirect settings when the app address changes.
 
-> 💡 Seeing “WalletWins listening on port 5173” means the server started. Open the app address even if the terminal does not print a clickable link.
+> 💡 Seeing “Pocket Perks listening on port 5173” means the server started. Open the app address even if the terminal does not print a clickable link.

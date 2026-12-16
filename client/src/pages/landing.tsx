@@ -18,9 +18,9 @@ const steps = [
   ["Compare your rewards", "Explore the dashboard to see what you earned, which card could have done better and where to cut spending."],
 ];
 const questions = [
-  ["Do I need to connect a bank account?", "No. WalletWins reads statement exports in your browser without requesting your bank credentials."],
+  ["Do I need to connect a bank account?", "No. Pocket Perks reads statement exports in your browser without requesting your bank credentials."],
   ["How are rewards calculated?", "Each purchase amount is multiplied by the category rate you enter. Estimates may differ from actual rewards because of caps, fees or special offers."],
-  ["What happens to my data?", "The original file stays in your browser. When you confirm an import, card details, rates and purchases are saved on the WalletWins server. Your imports are linked to your account."],
+  ["What happens to my data?", "The original file stays in your browser. When you confirm an import, card details, rates and purchases are saved on the Pocket Perks server. Your imports are linked to your account."],
   ["Which files can I use?", "Upload a digital PDF with selectable text, TXT, CSV, OFX or QFX file up to 10 MB. PDFs can contain up to 25 pages. Scans and image-only statements aren’t supported."],
 ];
 const examples = [

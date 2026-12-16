@@ -84,7 +84,7 @@ app.use((req, res, next) => {
       host: process.env.HOST || (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1"),
     },
     () => {
-      log(`WalletWins listening on port ${port}`);
+      log(`Pocket Perks listening on port ${port}`);
     },
   );
 })();

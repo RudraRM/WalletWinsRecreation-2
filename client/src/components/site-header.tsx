@@ -6,8 +6,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { useToast } from "@/hooks/use-toast";
 
 export function Brand() {
-  return <Link href="/" className="brand" aria-label="WalletWins home">
-    <img width="37" height="37" src="/walletwins-icon.svg" alt="" /> WalletWins
+  return <Link href="/" className="brand" aria-label="Pocket Perks home">
+    <img width="37" height="37" src="/pocket-perks.svg" alt="" /> Pocket Perks
   </Link>;
 }
 

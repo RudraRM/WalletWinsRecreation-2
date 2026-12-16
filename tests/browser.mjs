@@ -143,7 +143,7 @@ try {
   await guest.getByRole("tab",{name:"Spending",exact:true}).click();
   const download=guest.waitForEvent("download");
   await guest.getByRole("button",{name:"Export CSV",exact:true}).click();
-  assert.equal((await download).suggestedFilename(),"WalletWins-transactions.csv");
+  assert.equal((await download).suggestedFilename(),"Pocket-Perks-transactions.csv");
   await guest.getByRole("button",{name:"End guest session"}).click();
   assert.equal(await guest.evaluate(()=>sessionStorage.getItem("walletwins.guest-data")),null);
   assert.deepEqual(financial,[]);
