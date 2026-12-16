@@ -86,7 +86,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const result = await api?.auth.signOut({ scope: "local" });
     if (result?.error) throw result.error;
   }
-  if (!ready && !guest) return <p className="p-8 text-center">Loading WalletWins…</p>;
+  if (!ready && !guest) return <p className="p-8 text-center">Loading Pocket Perks…</p>;
   return <AuthContext.Provider value={{ recovering,sendRecovery,resendConfirmation,updatePassword, user: guest ? {id:"guest",email:"Guest session"} : user, configured, isGuest:guest, continueAsGuest, isAuthenticated: guest || !!user, signIn, signOut }}>
     <div key={guest ? "temporary-guest" : user?.id ?? "signed-out"}>{children}</div>
   </AuthContext.Provider>;

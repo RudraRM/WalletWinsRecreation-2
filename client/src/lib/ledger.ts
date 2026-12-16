@@ -24,6 +24,6 @@ export function exportRows(rows:Row[],state:Ledger) {
   const lines=[["Date","Merchant","Category","Amount","Card","Estimated rewards","Reward status"],
     ...rows.map(t=>[t.date.slice(0,10),t.merchant,t.category,t.amount,state.cards.find(c=>c.id===t.cardId)?.name,t.refundPending?"":t.rewardsEarned,t.refundPending?"Pending refund match":"Estimated"])];
   const blob=new Blob(["\ufeff"+lines.map(row=>row.map(csvCell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"});
-  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="WalletWins-transactions.csv";a.click();
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Pocket-Perks-transactions.csv";a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }

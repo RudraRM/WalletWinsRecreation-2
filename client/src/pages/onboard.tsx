@@ -228,7 +228,7 @@ export default function Onboard() {
               <div className="mt-5 flex items-start gap-3 rounded-lg border bg-muted/40 p-4">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Your file stays in this browser. Check dates, amounts and missing rows before saving. Only reviewed transactions, card details and rates go to WalletWins.
+                  Your file stays in this browser. Check dates, amounts and missing rows before saving. Only reviewed transactions, card details and rates go to Pocket Perks.
                 </p>
               </div>
             </CardContent>

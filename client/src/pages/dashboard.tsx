@@ -63,7 +63,7 @@ export default function Dashboard() {
             </div>
             <h2 className="text-xl font-semibold">Start with a sample statement</h2>
             <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
-              Import a digital PDF, TXT, CSV, OFX, or QFX statement with fictional purchases. WalletWins will organize purchases and estimate rewards from the rates you provide.
+              Import a digital PDF, TXT, CSV, OFX, or QFX statement with fictional purchases. Pocket Perks will organize purchases and estimate rewards from the rates you provide.
             </p>
             <Link href="/onboard">
               <Button className="mt-6" data-testid="button-empty-upload">Upload a statement <ArrowRight className="h-4 w-4" /></Button>

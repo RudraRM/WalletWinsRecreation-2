@@ -32,7 +32,7 @@ export default function Login() {
   return <main className="wrap login-panel">
     <motion.section initial={{opacity:0,y:18}} animate={{opacity:1,y:0}}>
       <div className="eyebrow mb-6"><UserRound size={17}/> Account access</div>
-      <h1>{title}<br/><em>WalletWins.</em></h1>
+      <h1>{title}<br/><em>Pocket Perks.</em></h1>
       {configured?<form className="my-6 space-y-4" onSubmit={event=>{
         event.preventDefault();const data=new FormData(event.currentTarget);
         void run(async()=>{
@@ -66,7 +66,7 @@ export default function Login() {
             await send(()=>resendConfirmation(email.trim()));
           })}>Resend confirmation</button>
         </div>}
-      </form>:<p className="my-6">Sign-in is unavailable. Check the Supabase settings and restart WalletWins.</p>}
+      </form>:<p className="my-6">Sign-in is unavailable. Check the Supabase settings and restart Pocket Perks.</p>}
       {!recovering&&<><Button variant="outline" onClick={continueAsGuest} className="mb-3 w-full">Continue without signing in</Button>
       <p className="mb-5 text-xs text-muted-foreground">Guest imports stay in this tab until you close it or end the guest session.</p></>}
       <Link className="text-sm font-medium hover:underline" href="/">Back to overview</Link>
