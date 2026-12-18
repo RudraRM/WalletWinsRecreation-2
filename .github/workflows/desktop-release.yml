@@ -51,13 +51,13 @@ jobs:
           executable="$mount_dir/Pocket Perks.app/Contents/MacOS/Pocket Perks"
           test -x "$executable"
           if [[ "${{ matrix.arch }}" == x64 ]]; then
-            lipo -verify_arch x86_64 "$executable"
+            lipo -archs "$executable" | grep -w x86_64
             if ! arch -x86_64 /usr/bin/true; then
               echo "::warning::Intel bundle verified, but this runner cannot execute Intel apps."
               exit 0
             fi
           else
-            lipo -verify_arch arm64 "$executable"
+            lipo -archs "$executable" | grep -w arm64
           fi
           "$executable" --desktop-smoke 2>&1 | tee "$RUNNER_TEMP/desktop-smoke.log"
           grep -Fq 'Desktop smoke passed' "$RUNNER_TEMP/desktop-smoke.log"
