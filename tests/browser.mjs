@@ -98,6 +98,17 @@ try {
       assert.ok(Math.abs((centers[1]-centers[0])-(centers[2]-centers[1]))<2,"Navigation must be evenly distributed");
       assert.ok(account && width-account.x-account.width<=50,"Session controls must reach the right gutter");
     }
+    const overview = page.getByTestId("category-overview");
+    const cardWidth = await overview.evaluate(el => el.clientWidth);
+    const chartWidth = await page.getByTestId("savings-chart").evaluate(el => el.offsetWidth);
+    assert.ok(chartWidth >= cardWidth - 80, "Savings chart should span the card inside its padding");
+    const selector = await overview.locator("select").boundingBox();
+    const toggle = await overview.getByRole("button",{name:"Hide chart"}).boundingBox();
+    if (width >= 768) {
+      assert.ok(selector.x + selector.width < toggle.x && Math.abs(selector.y-toggle.y)<40);
+    } else {
+      assert.ok(toggle.y > selector.y + selector.height);
+    }
     await capture("dashboard");
     await page.getByRole("link", { name:"Statements", exact:true }).click();
     await page.getByText("Spending by card", {exact:true}).waitFor();
