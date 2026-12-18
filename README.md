@@ -1,23 +1,24 @@
 # Pocket Perks
 
-### Download for macOS · 1.0.0 preview
+## Download Pocket Perks · 1.0.0 preview
 
-**[Mac with Apple silicon (M series)](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17245262409)** · **[Mac with Intel](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17245637849)**
+Sign in to GitHub, choose your computer below and unzip the download. No terminal or Node.js installation is needed.
 
-Sign in to GitHub, extract the ZIP, open the DMG and drag Pocket Perks into Applications. Choose Apple menu → About This Mac to check your chip. These are temporary, unnotarized preview builds. If the links expire, use the latest successful desktop run below.
-
-[Download a desktop test build](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) · [Published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases)
-
-### Try the desktop app
-
-Open a successful **Pocket Perks Desktop** run on GitHub while signed in. Scroll to **Artifacts**, download the ZIP for your computer and extract it. No terminal or separately installed Node.js is required.
-
-| Computer | Artifact | Open |
+| Computer | Download ZIP | How to open |
 | --- | --- | --- |
-| Mac with Apple silicon (M series) | Pocket-Perks-macOS-arm64 | Open the DMG, drag Pocket Perks into Applications and open it. |
-| Mac with Intel | Pocket-Perks-macOS-x64 | Use the Intel DMG and follow the same steps. |
-| Windows x64 | Pocket-Perks-Windows-x64 | Double-click the portable EXE. |
-| Linux x64 | Pocket-Perks-Linux-x64 | Allow execution in file properties and open the AppImage. Some distributions require FUSE. |
+| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17245262409) | Open the ARM64 disk image (`.dmg`). |
+| 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17245637849) | Open the Intel disk image (`.dmg`). |
+| 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17245402500) | Double-click the portable `.exe`. |
+| 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17243724798) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
+
+### Run directly from a Mac disk image
+
+1. Check **Apple menu → About This Mac**. Choose Apple silicon for an M-series chip or Intel for an Intel processor.
+2. Double-click the extracted **.dmg**. If a window doesn't appear, open the mounted disk under **Locations** in Finder.
+3. Double-click **Pocket Perks** inside that window. You can try it without copying it to Applications. Keep the disk mounted while using the app.
+4. Quit Pocket Perks before ejecting the disk. For regular use, drag Pocket Perks into **Applications** before ejecting.
+
+These temporary links expire on **March 18, 2027**. For newer builds, open a successful [Pocket Perks Desktop run](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) and select your platform under **Artifacts**, or check [published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases).
 
 These preview builds lack developer certificates and Apple notarization. The operating system may block them. Use sample statements for testing. Guest mode works offline and resets on refresh or quit. Account sign-in requires internet. Confirmed account records are stored in a local PGlite database under the app's user data folder, separate from web and other device records. They persist after sign-out and are not encrypted by Pocket Perks.
 

@@ -38,9 +38,29 @@ jobs:
       - run: npm --prefix desktop run pack -- --${{ matrix.arch }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-      - name: Launch packaged Mac app
-        if: runner.os == 'macOS' && matrix.arch == 'arm64'
-        run: '"desktop/release/mac-arm64/Pocket Perks.app/Contents/MacOS/Pocket Perks" --desktop-smoke'
+      - name: Verify and run Pocket Perks from the read-only disk image
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          image=(desktop/release/*.dmg)
+          test "${#image[@]}" -eq 1
+          mount_dir="$(mktemp -d "$RUNNER_TEMP/Pocket Perks.XXXXXX")"
+          hdiutil attach "${image[0]}" -readonly -nobrowse -mountpoint "$mount_dir"
+          trap 'hdiutil detach "$mount_dir"' EXIT
+          executable="$mount_dir/Pocket Perks.app/Contents/MacOS/Pocket Perks"
+          test -x "$executable"
+          if [[ "${{ matrix.arch }}" == x64 ]]; then
+            lipo -verify_arch x86_64 "$executable"
+            if ! arch -x86_64 /usr/bin/true; then
+              echo "::warning::Intel bundle verified, but this runner cannot execute Intel apps."
+              exit 0
+            fi
+          else
+            lipo -verify_arch arm64 "$executable"
+          fi
+          "$executable" --desktop-smoke 2>&1 | tee "$RUNNER_TEMP/desktop-smoke.log"
+          grep -Fq 'Desktop smoke passed' "$RUNNER_TEMP/desktop-smoke.log"
       - name: Launch packaged Windows app
         if: runner.os == 'Windows'
         run: |
