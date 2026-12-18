@@ -11,6 +11,7 @@ const viteLogger = createLogger();
 export async function setupVite(server: Server, app: Express) {
   const serverOptions = {
     middlewareMode: true,
+    headers: { "Cache-Control": "private, no-store" },
     hmr: { server, path: "/vite-hmr" },
   };
 

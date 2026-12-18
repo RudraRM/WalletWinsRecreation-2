@@ -24,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [guest, setGuest] = useState(guestMode);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [configured, setConfigured] = useState(false);
-  const [recovering,setRecovering] = useState(()=>sessionStorage.getItem('walletwins.recovery')==='yes');
+  const [recovering,setRecovering] = useState(false);
   const [ready, setReady] = useState(false);
   const cache = useQueryClient();
   const [, navigate] = useLocation();
@@ -38,8 +38,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!api) return setReady(true);
       setConfigured(true);
       const { data } = api.auth.onAuthStateChange((_event, session) => {
-        if (_event === "PASSWORD_RECOVERY") {sessionStorage.setItem("walletwins.recovery","yes");setRecovering(true);navigate("/login");}
-        if (_event === "SIGNED_OUT") {sessionStorage.removeItem("walletwins.recovery");setRecovering(false);}
+        if (_event === "PASSWORD_RECOVERY") {setRecovering(true);navigate("/login");}
+        if (_event === "SIGNED_OUT") {setRecovering(false);}
         const current = session?.user;
         if (previous !== current?.id) cache.clear();
         if (previous && !current) navigate("/", { replace: true });
@@ -75,7 +75,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const api=await client;if(!api) throw new Error("Supabase unavailable.");
     const result=await api.auth.updateUser({password});
     if(result.error) throw result.error;
-    sessionStorage.removeItem("walletwins.recovery");setRecovering(false);navigate("/onboard");
+    setRecovering(false);navigate("/onboard");
   }
   function continueAsGuest() {
     startGuest(); cache.clear(); setGuest(true); navigate("/onboard");

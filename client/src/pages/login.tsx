@@ -68,7 +68,7 @@ export default function Login() {
         </div>}
       </form>:<p className="my-6">Sign-in is unavailable. Check the Supabase settings and restart Pocket Perks.</p>}
       {!recovering&&<><Button variant="outline" onClick={continueAsGuest} className="mb-3 w-full">Continue without signing in</Button>
-      <p className="mb-5 text-xs text-muted-foreground">Guest imports stay in this tab until you close it or end the guest session.</p></>}
+      <p className="mb-5 text-xs text-muted-foreground">Refreshing or closing this page signs you out and clears guest imports. Confirmed account imports stay on the server.</p></>}
       <Link className="text-sm font-medium hover:underline" href="/">Back to overview</Link>
     </motion.section><CardArt/>
   </main>;

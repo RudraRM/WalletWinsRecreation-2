@@ -19,7 +19,7 @@ export async function apiRequest(
     method,
     headers: { ...await authHeaders(), ...(data ? { "Content-Type": "application/json" } : {}) },
     body: data ? JSON.stringify(data) : undefined,
-    credentials: "include",
+    credentials: "omit", cache: "no-store",
   });
 
   await throwIfResNotOk(res);
@@ -35,7 +35,7 @@ export const getQueryFn: <T>(options: {
     if (isGuest()) return guestRequest("GET", queryKey.join("/")).json();
     const res = await fetch(queryKey.join("/") as string, {
       signal, headers: await authHeaders(),
-      credentials: "include",
+      credentials: "omit", cache: "no-store",
     });
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {
@@ -53,9 +53,11 @@ export const queryClient = new QueryClient({
       refetchInterval: false,
       refetchOnWindowFocus: false,
       staleTime: Infinity,
+      gcTime: 0,
       retry: false,
     },
     mutations: {
+      gcTime: 0,
       retry: false,
     },
   },

@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
 const browser = await chromium.launch({ channel: "chrome" });
+async function checkPrivacy(page) {
+  const keys = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]);
+  assert.deepEqual(keys.filter(key => /^(walletwins|sb-)/.test(key)), []);
+  assert.deepEqual(await page.evaluate(() => caches.keys()), []);
+}
 const errors = [];
 try {
   for (const width of [1920, 1440, 768, 390, 320]) {
@@ -20,7 +25,10 @@ try {
       assert.ok(overflow <= 1, name + " has horizontal overflow: " + overflow);
       console.log(width, name, "OK");
     };
-    await page.goto("/");
+    const home = await page.goto("/");
+    assert.match(home.headers()["cache-control"] ?? "", /no-store/);
+    const config = await page.request.get("/api/auth/config");
+    assert.match(config.headers()["cache-control"] ?? "", /no-store/);
     await page.getByTestId("text-hero-heading").waitFor();
     await page.getByTestId("button-sign-in").click();
     await page.waitForURL("**/login");
@@ -45,7 +53,13 @@ try {
     await page.getByLabel("Password",{exact:true}).fill("fixture-password");
     await page.getByRole("button", {name:"Sign in",exact:true}).click();
     await page.waitForURL("**/onboard");
+    await checkPrivacy(page);
     await page.reload();
+    await page.waitForURL("**/login");
+    await page.getByLabel("Email",{exact:true}).fill("test@example.com");
+    await page.getByLabel("Password",{exact:true}).fill("fixture-password");
+    await page.getByRole("button", {name:"Sign in",exact:true}).click();
+    await page.waitForURL("**/onboard");
     await page.getByTestId("dropzone-statement").waitFor();
     await capture("upload");
     await page.getByTestId("input-statement-file").setInputFiles({
@@ -53,6 +67,8 @@ try {
       buffer: Buffer.from("Date,Description,Amount\n01/02/2026,Whole Foods,140\n01/03/2026,Delta,290\n01/04/2026,Starbucks,6.75\n01/05/2026,Starbucks Refund,-2.00\n01/06/2026,Unknown Shop Refund,-3.00"),
     });
     await page.getByTestId("input-card-name").fill("Everyday " + width);
+    await page.getByTestId("review-privacy").getByText(/saved to your account/).waitFor();
+    await checkPrivacy(page);
     await capture("review");
     await page.getByTestId("refund-help").waitFor();
     await page.getByRole("checkbox").check();
@@ -109,6 +125,7 @@ try {
     } else {
       assert.ok(toggle.y > selector.y + selector.height);
     }
+    await checkPrivacy(page);
     await capture("dashboard");
     await page.getByRole("link", { name:"Statements", exact:true }).click();
     await page.getByText("Spending by card", {exact:true}).waitFor();
@@ -129,6 +146,7 @@ try {
     name:"guest.csv",mimeType:"text/csv",buffer:Buffer.from("Date,Description,Amount\n01/01/2026,Starbucks,10")
   });
   await guest.getByTestId("input-card-name").fill("Guest only");
+  await guest.getByTestId("review-privacy").getByText(/Guest imports disappear/).waitFor();
   await guest.getByLabel("Merchant row 1",{exact:true}).fill("Starbucks Guest");
   const category=guest.getByRole("combobox",{name:"Category for Starbucks Guest",exact:true});
   const textSize=await category.locator(":scope > span").first().evaluate(el=>({
@@ -145,8 +163,7 @@ try {
   await guest.getByTestId("savings-chart").getByText("$1.50",{exact:true}).waitFor();
   await guest.getByRole("tab",{name:"Spending"}).click();
   await guest.getByText("Starbucks Guest",{exact:true}).first().waitFor();
-  await guest.reload();
-  await guest.getByTestId("category-total").filter({hasText:"$10.00"}).waitFor();
+  await checkPrivacy(guest);
   await guest.getByRole("link",{name:"Statements",exact:true}).click();
   await guest.getByText("Guest only",{exact:true}).first().waitFor();
   await guest.getByRole("link",{name:"Dashboard",exact:true}).click();
@@ -173,6 +190,12 @@ try {
   assert.equal((await download).suggestedFilename(),"Pocket-Perks-transactions.csv");
   await guest.getByRole("button",{name:"End guest session"}).click();
   assert.equal(await guest.evaluate(()=>sessionStorage.getItem("walletwins.guest-data")),null);
+  await guest.goto("/login");
+  await guest.getByRole("button",{name:"Continue without signing in"}).click();
+  await guest.waitForURL("**/onboard");
+  await guest.reload();
+  await guest.waitForURL("**/login");
+  await checkPrivacy(guest);
   assert.deepEqual(financial,[]);
   await guest.close();
   assert.deepEqual(errors, []);

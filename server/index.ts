@@ -9,6 +9,13 @@ import { initializeDatabase } from "./db";
 const app = express();
 const httpServer = createServer(app);
 
+// Apply before body parsing so even errors and unauthorized responses are private.
+app.disable("etag");
+app.use((_req, res, next) => {
+  res.set("Cache-Control", "private, no-store");
+  next();
+});
+
 declare module "http" {
   interface IncomingMessage {
     rawBody: unknown;
