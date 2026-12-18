@@ -36,6 +36,9 @@ jobs:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
       - run: npm --prefix desktop run pack -- --${{ matrix.arch }}
+        env:
+          # No credentials are provided. Use the same ad hoc identity on PRs and main.
+          CSC_FOR_PULL_REQUEST: ${{ runner.os == 'macOS' && 'true' || 'false' }}
       - name: Verify and run Pocket Perks from the read-only disk image
         if: runner.os == 'macOS'
         shell: bash
