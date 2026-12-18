@@ -1,5 +1,11 @@
 # Pocket Perks
 
+### Download for macOS · 1.0.0 preview
+
+**[Mac with Apple silicon (M series)](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17245262409)** · **[Mac with Intel](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17245637849)**
+
+Sign in to GitHub, extract the ZIP, open the DMG and drag Pocket Perks into Applications. Choose Apple menu → About This Mac to check your chip. These are temporary, unnotarized preview builds. If the links expire, use the latest successful desktop run below.
+
 [Download a desktop test build](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) · [Published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases)
 
 ### Try the desktop app
