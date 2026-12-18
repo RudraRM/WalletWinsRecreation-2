@@ -6,7 +6,7 @@ import pg from "pg";
 import * as schema from "@shared/schema";
 
 const connectionString = process.env.DATABASE_URL;
-const local = connectionString ? undefined : new PGlite(".walletwins-data");
+const local = connectionString ? undefined : new PGlite(process.env.POCKET_PERKS_DATA_DIR || ".walletwins-data");
 export const db = local
   ? embeddedDrizzle(local, { schema })
   : drizzle(new pg.Pool({ connectionString }), { schema });
@@ -72,4 +72,8 @@ COMMIT;`);
   await db.execute(sql`CREATE TABLE IF NOT EXISTS wallet_ledgers (
     owner_id text PRIMARY KEY, payload text NOT NULL
   )`);
+}
+
+export async function closeDatabase() {
+  if (local) await local.close();
 }

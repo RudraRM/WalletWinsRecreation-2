@@ -1,0 +1,19 @@
+{
+  "name": "pocket-perks",
+  "productName": "Pocket Perks",
+  "version": "1.0.0",
+  "description": "Review spending and compare card rewards",
+  "author": "RudraRM",
+  "main": "main.cjs",
+  "private": true,
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.1",
+    "@resvg/resvg-js": "2.6.2"
+  },
+  "scripts": {
+    "prepareApp": "node prepare.cjs",
+    "start": "electron .",
+    "pack": "electron-builder --publish never"
+  }
+}

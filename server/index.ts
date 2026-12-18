@@ -9,6 +9,20 @@ import { initializeDatabase } from "./db";
 const app = express();
 const httpServer = createServer(app);
 
+// The desktop wrapper injects a per-launch capability only on its own origin.
+const desktopToken = process.env.POCKET_PERKS_DESKTOP_TOKEN;
+if (desktopToken) {
+  app.use((req, res, next) => {
+    if (req.get("x-pocket-perks") !== desktopToken ||
+        req.get("host") !== "127.0.0.1:" + req.socket.localPort) {
+      res.sendStatus(403);
+      return;
+    }
+    res.set("X-Frame-Options", "DENY");
+    next();
+  });
+}
+
 // Apply before body parsing so even errors and unauthorized responses are private.
 app.disable("etag");
 app.use((_req, res, next) => {
@@ -57,7 +71,7 @@ app.use((req, res, next) => {
   next();
 });
 
-(async () => {
+export async function startServer() {
   await initializeDatabase();
   await registerRoutes(httpServer, app);
 
@@ -85,13 +99,23 @@ app.use((req, res, next) => {
   }
 
   const port = parseInt(process.env.PORT || "5173", 10);
-  httpServer.listen(
+  await new Promise<void>((resolve, reject) => {
+    httpServer.once("error", reject);
+    httpServer.listen(
     {
       port,
       host: process.env.HOST || (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1"),
     },
     () => {
-      log(`Pocket Perks listening on port ${port}`);
-    },
-  );
-})();
+      httpServer.off("error", reject);
+      const address = httpServer.address();
+      log(`Pocket Perks listening on port ${typeof address === "object" && address ? address.port : port}`);
+      resolve();
+    });
+  });
+  return httpServer;
+}
+
+if (!desktopToken) void startServer();
+
+export { closeDatabase } from "./db";
