@@ -14,7 +14,7 @@ import { CreditCardsSection } from "@/components/credit-cards-section";
 import { TransactionsSection } from "@/components/transactions-section";
 import { RewardChart } from "@/components/reward-chart";
 import { MissedOpportunities } from "@/components/missed-opportunities";
-import { HowItWorks } from "@/components/how-it-works";
+import { CategoryOverview } from "@/components/category-overview";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { ArrowRight, FileText } from "lucide-react";
@@ -91,19 +91,19 @@ export default function Dashboard() {
                 },Object.create(null))).sort((a,b)=>b[1]-a[1]).map(([category,total]) =>
                   <motion.div whileHover={reduceMotion ? undefined : {y:-3}} key={category} className="spending-tile flex justify-between gap-2 rounded-xl border bg-card p-4 text-sm">{category}<strong>${total.toFixed(2)}</strong></motion.div>)}
               </div>}
-              {(tab === "Overview" || tab === "Optimize") && <>
+              {tab === "Overview" && transactions && <CategoryOverview transactions={transactions} />}
+              {tab === "Optimize" && <>
             <MissedOpportunities transactions={transactions} cards={cards} isLoading={transactionsLoading || cardsLoading} />
             {transactions?.length && cards?.length ? (
               <RewardFocus transactions={transactions} cards={cards} />
             ) : null}
             </>}
-            {(tab === "Overview" || tab === "Rewards") && <div className={cards?.length === 1 ? "dashboard-pair single-card" : "dashboard-pair"}>
+            {tab === "Rewards" && <div className={cards?.length === 1 ? "dashboard-pair single-card" : "dashboard-pair"}>
               <RewardChart cards={cards} isLoading={cardsLoading} />
               <CreditCardsSection cards={cards} categories={categories} isLoading={cardsLoading || categoriesLoading} />
             </div>}
-            {tab !== "Optimize" && tab !== "Manage" && <TransactionsSection transactions={transactions} cards={cards} isLoading={transactionsLoading || cardsLoading} />
+            {(tab === "Spending" || tab === "Rewards") && <TransactionsSection transactions={transactions} cards={cards} isLoading={transactionsLoading || cardsLoading} />
             }
-            {tab === "Overview" && <HowItWorks />}
             </DashboardMotion>
             </TabsContent>
             </Tabs>

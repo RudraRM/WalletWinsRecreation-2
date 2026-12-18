@@ -59,6 +59,7 @@ try {
     await page.getByTestId("button-submit-import").click();
     await page.waitForURL("**/dashboard");
     await page.getByTestId("pending-refunds").waitFor();
+    await page.getByRole("tab",{name:"Optimize",exact:true}).click();
     await page.getByTestId("where-to-optimize").waitFor();
     await page.getByRole("button", { name:"15%", exact:true }).click();
     await page.getByRole("button",{name:/Starbucks.*Optional coffee/}).click();
@@ -68,10 +69,20 @@ try {
     }
     await page.getByRole("button",{name:/Starbucks.*Optional coffee/}).waitFor();
     await page.getByRole("tab",{name:"Overview"}).click();
-    await page.getByRole("combobox",{name:"Comparison category"}).selectOption("Travel");
+    await page.getByRole("combobox",{name:"Category",exact:true}).selectOption("Travel");
+    assert.equal(await page.getByTestId("savings-chart").count(),0);
+    await page.getByRole("button",{name:"Optimize",exact:true}).click();
+    await page.getByTestId("savings-chart").waitFor();
+    assert.equal(await page.getByTestId("category-advice").count(),0);
+    await page.getByRole("button",{name:"See more",exact:true}).click();
     await page.getByTestId("category-advice").getByText(/fare bundles/).waitFor();
     const travelAdvice = await page.getByTestId("category-advice").innerText();
-    await page.getByRole("combobox",{name:"Comparison category"}).selectOption("Dining");
+    await page.getByRole("combobox",{name:"Category",exact:true}).selectOption("Dining");
+    assert.equal(await page.getByTestId("savings-chart").count(),0);
+    await page.getByRole("button",{name:"Optimize",exact:true}).click();
+    await page.getByTestId("savings-chart").waitFor();
+    assert.equal(await page.getByTestId("category-advice").count(),0);
+    await page.getByRole("button",{name:"See more",exact:true}).click();
     await page.getByTestId("category-advice").getByText(/drink from home/).waitFor();
     assert.notEqual(await page.getByTestId("category-advice").innerText(), travelAdvice);
     const bounds=await page.locator(".dashboard-workspace").boundingBox();
@@ -116,10 +127,15 @@ try {
   await guest.getByRole("checkbox").check();
   await guest.getByTestId("button-submit-import").click();
   await guest.waitForURL("**/dashboard");
-  await guest.getByTestId("where-to-optimize").waitFor();
+  await guest.getByTestId("category-total").filter({hasText:"$10.00"}).waitFor();
+  await guest.getByRole("button",{name:"Optimize",exact:true}).click();
+  await guest.getByTestId("savings-chart").getByText("$9.00",{exact:true}).waitFor();
+  await guest.getByRole("button",{name:"15%",exact:true}).click();
+  await guest.getByTestId("savings-chart").getByText("$1.50",{exact:true}).waitFor();
+  await guest.getByRole("tab",{name:"Spending"}).click();
   await guest.getByText("Starbucks Guest",{exact:true}).first().waitFor();
   await guest.reload();
-  await guest.getByTestId("where-to-optimize").waitFor();
+  await guest.getByTestId("category-total").filter({hasText:"$10.00"}).waitFor();
   await guest.getByRole("link",{name:"Statements",exact:true}).click();
   await guest.getByText("Guest only",{exact:true}).first().waitFor();
   await guest.getByRole("link",{name:"Dashboard",exact:true}).click();
