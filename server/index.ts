@@ -101,12 +101,8 @@ export async function startServer() {
   const port = parseInt(process.env.PORT || "5173", 10);
   await new Promise<void>((resolve, reject) => {
     httpServer.once("error", reject);
-    httpServer.listen(
-    {
-      port,
-      host: process.env.HOST || (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1"),
-    },
-    () => {
+    const host = process.env.HOST || (process.env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1");
+    httpServer.listen({ port, host }, () => {
       httpServer.off("error", reject);
       const address = httpServer.address();
       log(`Pocket Perks listening on port ${typeof address === "object" && address ? address.port : port}`);

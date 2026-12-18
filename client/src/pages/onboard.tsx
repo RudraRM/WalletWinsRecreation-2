@@ -297,7 +297,7 @@ export default function Onboard() {
                   Pocket Perks reads your statement in memory and doesn’t save your bank details in browser storage or the browser cache.{" "}
                   {isGuest
                     ? "Guest imports disappear when you refresh, close this page or end the session."
-                    : "Confirmed transactions, card details and rates are saved to your account on the server."}
+                    : "Confirmed transactions, card details and rates are saved to your account."}
                 </p>
               </CardHeader>
               <CardContent>

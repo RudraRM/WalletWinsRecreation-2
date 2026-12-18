@@ -8,7 +8,7 @@ export function installAuth(app: Express) {
     (/^https:\/\/[\w.-]+$/.test(url) || /^http:\/\/127\.0\.0\.1:\d+$/.test(url));
 
   app.get("/api/auth/config", (_req, res) => {
-    res.json(configured ? { url, key } : {});
+    res.json(configured ? { url, key, desktop: !!process.env.POCKET_PERKS_DESKTOP_TOKEN } : {});
   });
   app.use("/api", async (req, res, next) => {
     res.set("Cache-Control", "no-store");

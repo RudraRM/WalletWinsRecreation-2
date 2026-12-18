@@ -66,10 +66,17 @@ async function launch() {
       for (let i=0; i<150; i++) {
         const guest = Array.from(document.querySelectorAll("button")).find(b=>b.textContent.includes("Continue without signing in"));
         if (guest) guest.click();
-        if (document.querySelector('[data-testid="input-statement-file"]')) return true;
+        const input = document.querySelector('[data-testid="input-statement-file"]');
+        if (input && !input.files.length) {
+          const transfer = new DataTransfer();
+          transfer.items.add(new File(["Date,Description,Amount\\n01/01/2026,Starbucks,10"],"sample.csv",{type:"text/csv"}));
+          input.files = transfer.files;
+          input.dispatchEvent(new Event("change",{bubbles:true}));
+        }
+        if (document.querySelector('[data-testid="review-privacy"]')) return true;
         await pause();
       }
-      throw Error("Guest upload screen did not open");
+      throw Error("Guest CSV review did not open");
     })()`);
     console.log("Desktop smoke passed");
     await shutdown();
