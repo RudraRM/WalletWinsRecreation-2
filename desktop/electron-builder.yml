@@ -1,0 +1,26 @@
+appId: com.rudrarm.pocketperks
+productName: Pocket Perks
+artifactName: Pocket-Perks-${version}-${os}-${arch}.${ext}
+directories:
+  output: release
+files:
+  - main.cjs
+  - generated/public.json
+  - generated/icon.png
+extraResources:
+  - from: ../dist
+    to: runtime
+    filter:
+      - index.cjs
+      - public/**/*
+  - from: ../node_modules/@electric-sql/pglite
+    to: runtime/node_modules/@electric-sql/pglite
+icon: generated/icon.png
+mac:
+  category: public.app-category.finance
+  target: dmg
+win:
+  target: portable
+linux:
+  category: Office
+  target: AppImage

@@ -1,5 +1,28 @@
 # Pocket Perks
 
+[Download a desktop test build](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) · [Published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases)
+
+### Try the desktop app
+
+Open a successful **Pocket Perks Desktop** run on GitHub while signed in. Scroll to **Artifacts**, download the ZIP for your computer and extract it. No terminal or separately installed Node.js is required.
+
+| Computer | Artifact | Open |
+| --- | --- | --- |
+| Mac with Apple silicon (M series) | Pocket-Perks-macOS-arm64 | Open the DMG, drag Pocket Perks into Applications and open it. |
+| Mac with Intel | Pocket-Perks-macOS-x64 | Use the Intel DMG and follow the same steps. |
+| Windows x64 | Pocket-Perks-Windows-x64 | Double-click the portable EXE. |
+| Linux x64 | Pocket-Perks-Linux-x64 | Allow execution in file properties and open the AppImage. Some distributions require FUSE. |
+
+These preview builds lack developer certificates and Apple notarization. The operating system may block them. Use sample statements for testing. Guest mode works offline and resets on refresh or quit. Account sign-in requires internet. Confirmed account records are stored in a local PGlite database under the app's user data folder, separate from web and other device records. They persist after sign-out and are not encrypted by Pocket Perks.
+
+### Build and distribute
+
+Run `npm ci` at the repository root, then `npm run desktop` to launch or `npm run desktop:package` to create an installer in `desktop/release`. The desktop build uses only the public Supabase URL and publishable key from the environment or local configuration. Without those settings, guest mode still works. Configure the Supabase Site URL to point to a trusted hosted HTTPS login page for confirmation and password reset emails. After using an email link, sign in again in the desktop app.
+
+The desktop workflow runs on this feature branch, pull requests, main, manual dispatch and version tags. Pushing a v-prefixed version tag creates a draft release after successful builds. Review and test the files before publication.
+
+### Features
+
 - 💳 **Your cards, one dashboard** — See spending, estimated rewards, and opportunities across the cards you track.
 - 📄 **Flexible statement imports** — Upload digital PDFs, TXT, CSV, OFX, or QFX files.
 - 🏦 **Bank export support** — Read common Bank of America, Citi Costco Visa, and Bilt Mastercard CSV formats.

@@ -1,3 +1,4 @@
+import { emailCallback } from "@/lib/supabase";
 import { CardArt } from "@/components/card-art";
 import { motion } from "framer-motion";
 import { useState } from "react";
@@ -68,7 +69,7 @@ export default function Login() {
         </div>}
       </form>:<p className="my-6">Sign-in is unavailable. Check the Supabase settings and restart Pocket Perks.</p>}
       {!recovering&&<><Button variant="outline" onClick={continueAsGuest} className="mb-3 w-full">Continue without signing in</Button>
-      <p className="mb-5 text-xs text-muted-foreground">Refreshing or closing this page signs you out and clears guest imports. Confirmed account imports stay on the server.</p></>}
+      <p className="mb-5 text-xs text-muted-foreground">Refreshing or closing this page signs you out and clears guest imports. {emailCallback ? "Confirmed account imports remain saved." : "Account imports stay on this computer and don’t sync to other devices."}</p></>}
       <Link className="text-sm font-medium hover:underline" href="/">Back to overview</Link>
     </motion.section><CardArt/>
   </main>;

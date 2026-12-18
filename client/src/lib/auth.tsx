@@ -2,7 +2,7 @@ import { isGuest as guestMode, startGuest, endGuest } from "./guest";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useLocation } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
-import { client } from "./supabase";
+import { client, emailCallback } from "./supabase";
 
 type AuthUser = { id: string; email: string };
 interface AuthState {
@@ -56,19 +56,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const api = await client;
     if (!api) throw new Error("Supabase is unavailable.");
     const result = register
-      ? await api.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + "/login" } })
+      ? await api.auth.signUp({ email, password, options: { emailRedirectTo: emailCallback } })
       : await api.auth.signInWithPassword({ email, password });
     if (result.error) throw result.error;
     return !!result.data.session;
   }
   async function sendRecovery(email:string) {
     const api=await client;if(!api) throw new Error("Supabase unavailable.");
-    const result=await api.auth.resetPasswordForEmail(email,{redirectTo:location.origin+"/login"});
+    const result=await api.auth.resetPasswordForEmail(email,{redirectTo:emailCallback});
     if(result.error) throw result.error;
   }
   async function resendConfirmation(email:string) {
     const api=await client;if(!api) throw new Error("Supabase unavailable.");
-    const result=await api.auth.resend({type:"signup",email,options:{emailRedirectTo:location.origin+"/login"}});
+    const result=await api.auth.resend({type:"signup",email,options:{emailRedirectTo:emailCallback}});
     if(result.error) throw result.error;
   }
   async function updatePassword(password:string) {

@@ -4,6 +4,9 @@
   "type": "module",
   "license": "MIT",
   "scripts": {
+    "desktop:prepare": "npm run build && npm --prefix desktop install && npm --prefix desktop run prepareApp",
+    "desktop": "npm run desktop:prepare && npm --prefix desktop start",
+    "desktop:package": "npm run desktop:prepare && npm --prefix desktop run pack",
     "dev": "node --import tsx server/index.ts",
     "build": "node --import tsx script/build.ts",
     "start": "node dist/index.cjs",

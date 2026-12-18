@@ -11,9 +11,14 @@ function removeLegacyKeys(storage: "localStorage" | "sessionStorage", keys: stri
 removeLegacyKeys("sessionStorage", ["walletwins.guest", "walletwins.guest-data", "walletwins.recovery"]);
 removeLegacyKeys("localStorage", ["walletwins-theme"]);
 
+// Desktop ports change on every launch. Use the project's configured
+// HTTPS Site URL for email links instead of a transient loopback address.
+export let emailCallback: string | undefined = location.origin + "/login";
+
 export const client = fetch("/api/auth/config", { cache: "no-store" })
   .then(response => response.json())
-  .then(({ url, key }) => {
+  .then(({ url, key, desktop }) => {
+    if (desktop) emailCallback = undefined;
     if (!url || !key) return null;
     const legacy = "sb-" + new URL(url).hostname.split(".")[0] + "-auth-token";
     removeLegacyKeys("localStorage", [legacy, legacy + "-code-verifier", legacy + "-user"]);
