@@ -20,7 +20,7 @@ Sign in to GitHub, choose your computer below and unzip the download. No termina
 
 These temporary links expire on **March 18, 2027**. For newer builds, open a successful [Pocket Perks Desktop run](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) and select your platform under **Artifacts**, or check [published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases).
 
-These preview builds lack developer certificates and Apple notarization. The operating system may block them. Use sample statements for testing. Guest mode works offline and resets on refresh or quit. Account sign-in requires internet. Confirmed account records are stored in a local PGlite database under the app's user data folder, separate from web and other device records. They persist after sign-out and are not encrypted by Pocket Perks.
+Mac previews use ad hoc signatures to verify bundle integrity. They lack Developer ID signing and Apple notarization. If macOS reports that the app is damaged, do not bypass the warning. Eject the disk and check for a newer verified build. The operating system may block them. Use sample statements for testing. Guest mode works offline and resets on refresh or quit. Account sign-in requires internet. Confirmed account records are stored in a local PGlite database under the app's user data folder, separate from web and other device records. They persist after sign-out and are not encrypted by Pocket Perks.
 
 ### Build and distribute
 
