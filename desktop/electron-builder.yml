@@ -17,6 +17,9 @@ extraResources:
     to: runtime/node_modules/@electric-sql/pglite
 icon: generated/icon.png
 mac:
+  # Preview builds need a fresh resource seal after Electron is repackaged.
+  # This is not a Developer ID signature or Apple notarization.
+  identity: "-"
   category: public.app-category.finance
   target: dmg
 win:
