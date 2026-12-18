@@ -6,12 +6,14 @@ Sign in to GitHub, choose your computer below and unzip the download. No termina
 
 | Computer | Download ZIP | How to open |
 | --- | --- | --- |
-| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17245262409) | Open the ARM64 disk image (`.dmg`). |
-| 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17245637849) | Open the Intel disk image (`.dmg`). |
+| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50368454981/artifacts/17258163540) | Open the ARM64 disk image (`.dmg`). |
+| 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50368454981/artifacts/17260025260) | Open the Intel disk image (`.dmg`). |
 | 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17245402500) | Double-click the portable `.exe`. |
 | 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17243724798) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
 
 ### Run directly from a Mac disk image
+
+**Replacing an older Mac preview?** Eject the old disk first. The corrected downloads above have the same filenames as the original builds. Extract the new ZIP into a fresh folder so you can identify the right disk image.
 
 1. Check **Apple menu → About This Mac**. Choose Apple silicon for an M-series chip or Intel for an Intel processor.
 2. Double-click the extracted **.dmg**. If a window doesn't appear, open the mounted disk under **Locations** in Finder.
