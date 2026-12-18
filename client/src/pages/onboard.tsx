@@ -1,3 +1,4 @@
+import { useAuth } from "@/lib/auth";
 import { useLedger } from "@/lib/ledger";
 import { duplicateRows, day } from "@shared/ledger";
 import { useRef, useState } from "react";
@@ -32,6 +33,7 @@ function formatCurrency(value: number) {
 }
 
 export default function Onboard() {
+  const { isGuest } = useAuth();
   const ledger=useLedger();
   const [diagnostics,setDiagnostics]=useState<{warnings:string[];skippedLines:string[]}>({warnings:[],skippedLines:[]});
   const [decisions,setDecisions]=useState<Record<string,string>>({});
@@ -228,7 +230,7 @@ export default function Onboard() {
               <div className="mt-5 flex items-start gap-3 rounded-lg border bg-muted/40 p-4">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Your file stays in this browser. Check dates, amounts and missing rows before saving. Only reviewed transactions, card details and rates go to Pocket Perks.
+                  Your file is read locally. Check dates, amounts and missing rows before importing.
                 </p>
               </div>
             </CardContent>
@@ -244,7 +246,7 @@ export default function Onboard() {
               <CardContent className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2 sm:col-span-2">
                   <Label htmlFor="cardName">Card name</Label>
-                  <Input id="cardName" value={cardName} list="known-cards" onChange={(event) => {
+                  <Input autoComplete="off" id="cardName" value={cardName} list="known-cards" onChange={(event) => {
                     setCardName(event.target.value);setConfirmed(false);
                     const known=ledger.data?.cards.find(c=>c.name.toLowerCase()===event.target.value.trim().toLowerCase());
                     if(known) setCategoryRates(Object.fromEntries(usedCategories.map(category=>[category,String(ledger.data?.categories.find(c=>c.cardId===known.id&&c.category===category)?.rewardRate??known.baseRate??0)])));
@@ -267,7 +269,7 @@ export default function Onboard() {
                   <div className="flex items-center justify-between gap-3 rounded-lg border p-3" key={category}>
                     <Label htmlFor={`rate-${category}`} className="truncate">{category}</Label>
                     <div className="relative w-28 shrink-0">
-                      <Input
+                      <Input autoComplete="off"
                         id={`rate-${category}`}
                         type="number"
                         min="0"
@@ -291,6 +293,12 @@ export default function Onboard() {
                   <CardTitle className="text-lg">Review transactions</CardTitle>
                   <span className="text-xs text-muted-foreground">{transactions.length} rows</span>
                 </div>
+                <p data-testid="review-privacy" className="mt-2 rounded-xl bg-muted/60 p-3 text-sm leading-relaxed">
+                  Pocket Perks reads your statement in memory and doesn’t save your bank details in browser storage or the browser cache.{" "}
+                  {isGuest
+                    ? "Guest imports disappear when you refresh, close this page or end the session."
+                    : "Confirmed transactions, card details and rates are saved to your account on the server."}
+                </p>
               </CardHeader>
               <CardContent>
                 <div className="max-h-[28rem] space-y-2 overflow-y-auto pr-1">
@@ -298,7 +306,7 @@ export default function Onboard() {
                     <div className="review-line grid grid-cols-[1fr_auto_auto] items-center gap-3 rounded-lg border p-3" key={transaction.id}>
                       <div className="min-w-0">
                         <label className="block text-xs text-muted-foreground" htmlFor={"merchant-"+transaction.id}>Merchant name</label>
-                        <Input id={"merchant-"+transaction.id} aria-label={"Merchant row "+(index+1)} maxLength={200}
+                        <Input autoComplete="off" id={"merchant-"+transaction.id} aria-label={"Merchant row "+(index+1)} maxLength={200}
                           value={transaction.merchant} placeholder="Enter merchant name"
                           onChange={e=>{setConfirmed(false);setTransactions(rows=>rows.map(t=>t.id===transaction.id?{...t,merchant:e.target.value}:t));}}/>
                         <p className="mt-0.5 text-xs text-muted-foreground">{new Date(`${transaction.date}T12:00:00`).toLocaleDateString()}</p>
@@ -308,7 +316,7 @@ export default function Onboard() {
                         <SelectContent>{CATEGORIES.map((category) => <SelectItem key={category} value={category}>{category}</SelectItem>)}</SelectContent>
                       </Select>
                       <div className="flex items-center gap-1">
-                        <Input aria-label={"Amount row "+(index+1)} type="number" step=".01" className="w-24" value={transaction.amount} onChange={e=>{setConfirmed(false);setTransactions(rows=>rows.map(t=>t.id===transaction.id?{...t,amount:Number(e.target.value)}:t));}}/>
+                        <Input autoComplete="off" aria-label={"Amount row "+(index+1)} type="number" step=".01" className="w-24" value={transaction.amount} onChange={e=>{setConfirmed(false);setTransactions(rows=>rows.map(t=>t.id===transaction.id?{...t,amount:Number(e.target.value)}:t));}}/>
                         <Button size="icon" variant="ghost" onClick={() => removeTransaction(transaction.id)} aria-label={`Remove ${transaction.merchant}`} data-testid={`button-remove-transaction-${index}`}>
                           <Trash2 className="h-4 w-4 text-muted-foreground" />
                         </Button>
@@ -340,7 +348,7 @@ export default function Onboard() {
               {diagnostics.warnings.filter(w=>!w.includes("Credits need manual review")).map(w=><p key={w}>{w}</p>)}
               {diagnostics.skippedLines.length>0&&<details><summary>Unread rows ({diagnostics.skippedLines.length})</summary><pre className="max-h-48 overflow-auto whitespace-pre-wrap text-xs">{diagnostics.skippedLines.join("\n")}</pre></details>}
               <p>Purchases {formatCurrency(totalSpend)} · Refunds {formatCurrency(transactions.reduce((s,t)=>s+Math.min(0,t.amount),0))}</p>
-              <label className="block">Statement purchase total (optional)<Input type="number" min="0" step=".01" value={expected} onChange={e=>{setExpected(e.target.value);setConfirmed(false);}}/></label>
+              <label className="block">Statement purchase total (optional)<Input autoComplete="off" type="number" min="0" step=".01" value={expected} onChange={e=>{setExpected(e.target.value);setConfirmed(false);}}/></label>
               {mismatch&&<p role="alert">The purchase total differs from your statement. Correct the rows or confirm that you have reviewed the difference.</p>}
               <label className="flex items-start gap-2"><input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>I checked the dates, amounts, credits and purchase total against my statement.</label>
             </CardContent></Card>

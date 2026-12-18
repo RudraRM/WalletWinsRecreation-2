@@ -1,8 +1,27 @@
 import { createClient } from "@supabase/supabase-js";
 
+// Remove only keys used by earlier Pocket Perks versions on this origin.
+function removeLegacyKeys(storage: "localStorage" | "sessionStorage", keys: string[]) {
+  try {
+    for (const key of keys) window[storage].removeItem(key);
+  } catch {
+    // Storage can be disabled entirely. The app does not depend on it.
+  }
+}
+removeLegacyKeys("sessionStorage", ["walletwins.guest", "walletwins.guest-data", "walletwins.recovery"]);
+removeLegacyKeys("localStorage", ["walletwins-theme"]);
+
 export const client = fetch("/api/auth/config", { cache: "no-store" })
   .then(response => response.json())
-  .then(({ url, key }) => url && key ? createClient(url, key) : null)
+  .then(({ url, key }) => {
+    if (!url || !key) return null;
+    const legacy = "sb-" + new URL(url).hostname.split(".")[0] + "-auth-token";
+    removeLegacyKeys("localStorage", [legacy, legacy + "-code-verifier", legacy + "-user"]);
+    return createClient(url, key, {
+      auth: { persistSession: false },
+      global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }) },
+    });
+  })
   .catch(() => null);
 
 export async function authHeaders(): Promise<Record<string,string>> {

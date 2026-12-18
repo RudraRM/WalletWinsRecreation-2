@@ -59,7 +59,9 @@ Matching dates, merchants, and amounts do not always mean a duplicate. Choose **
 
 **Account mode** uses Supabase for identity. The Pocket Perks server verifies your session and keeps imports separate by account. The original statement file stays in your browser. Confirmed transactions, card details, rates, and tip feedback are saved to the application's database.
 
-**Guest mode** keeps imports and calculations in the current tab's session storage. Reloading retains them. **End guest session** clears them, and closing the tab normally clears them too. Browser session restoration may recover tab storage. Guest data does not transfer to an account, and browser storage limits can restrict large imports.
+**Guest mode** keeps imports in page memory only. Refreshing, leaving the site, closing the tab or ending the session discards guest data. Switching tabs inside the dashboard is safe.
+
+**Browser privacy** — Refreshing or closing the page also ends account access in that page. Sign in again to retrieve confirmed imports. Pocket Perks disables Supabase session persistence, requests no HTTP caching and clears in-memory queries on page exit. This does not erase server records, exported files, browser history or credentials saved by a password manager.
 
 By default, Pocket Perks creates an embedded PostgreSQL database in `.walletwins-data/`. Supabase Auth does not automatically move that database into Supabase. To use a separate PostgreSQL database, configure `DATABASE_URL`, run `npm run db:push`, and keep the application tables private.
 
