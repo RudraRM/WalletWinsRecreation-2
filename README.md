@@ -2,7 +2,7 @@
 
 ## Download Pocket Perks · 1.0.0 preview
 
-Sign in to GitHub, choose your computer below and unzip the download. No terminal or Node.js installation is needed.
+Choose your computer below and unzip the download. No terminal or Node.js installation is needed.
 
 | Computer | Download ZIP | How to open |
 | --- | --- | --- |
