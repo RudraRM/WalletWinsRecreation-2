@@ -14,10 +14,10 @@ Sign in to GitHub, choose your computer below, and unzip the download. No termin
 
 | Computer | Download ZIP | How to open |
 | --- | --- | --- |
-| 🍎 Mac with Apple silicon (M series) | [Track Apple silicon build](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51666714675) | Open the ARM64 disk image (`.dmg`). |
-| 🍎 Mac with Intel | [Track Intel Mac build](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51666714675) | Open the Intel disk image (`.dmg`). |
-| 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51666714675/artifacts/17801001952) | Double-click the portable `.exe`. |
-| 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51666714675/artifacts/17801121792) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
+| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51669858741/artifacts/17801917557) | Open the ARM64 disk image (`.dmg`). |
+| 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51669858741/artifacts/17802389281) | Open the Intel disk image (`.dmg`). |
+| 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51669858741/artifacts/17801134247) | Double-click the portable `.exe`. |
+| 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51669858741/artifacts/17802520954) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
 
 ### Run directly from a Mac disk image
 
@@ -28,7 +28,7 @@ Sign in to GitHub, choose your computer below, and unzip the download. No termin
 3. Double-click **Pocket Perks** inside that window. You can try it without copying it to Applications. Keep the disk mounted while using the app.
 4. Quit Pocket Perks before ejecting the disk. For regular use, drag Pocket Perks into **Applications** before ejecting.
 
-The [1.2.0 build](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51666714675) downloads expire on March 24, 2027. For newer builds, open a successful [Pocket Perks Desktop run](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) and select your platform under **Artifacts**, or check [published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases).
+The [1.2.0 build](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51669858741) downloads expire on March 24, 2027. For newer builds, open a successful [Pocket Perks Desktop run](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) and select your platform under **Artifacts**, or check [published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases).
 
 Mac previews use ad hoc signatures to verify bundle integrity. They lack Developer ID signing and Apple notarization. If macOS reports that the app is damaged, do not bypass the warning. Eject the disk and check for a newer verified build. The operating system may block them. Use sample statements for testing. Guest mode works offline and resets on refresh or quit. Account sign-in requires internet. Confirmed account records are stored in a local PGlite database under the app's user data folder, separate from web and other device records. They persist after sign-out and are not encrypted by Pocket Perks.
 
