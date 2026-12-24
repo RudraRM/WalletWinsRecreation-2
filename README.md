@@ -6,16 +6,16 @@
 - **Nearby Savings** searches OpenStreetMap by area and business type only on request. Enter matching prices yourself. Offline comparisons work without a search. Entries reset when leaving this tab.
 - **Rewards** switches between expenses and estimated rewards by category. Annual projections repeat the average active month across 12 months and deduct annual fees once.
 
-## Download Pocket Perks · 1.0.0 preview
+## Download Pocket Perks · 1.1.0 preview
 
 Choose your computer below and unzip the download. No terminal or Node.js installation is needed.
 
 | Computer | Download ZIP | How to open |
 | --- | --- | --- |
-| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50368454981/artifacts/17258163540) | Open the ARM64 disk image (`.dmg`). |
-| 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50368454981/artifacts/17260025260) | Open the Intel disk image (`.dmg`). |
-| 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17245402500) | Double-click the portable `.exe`. |
-| 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50338819359/artifacts/17243724798) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
+| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51597084090/artifacts/17772637179) | Open the ARM64 disk image (`.dmg`). |
+| 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51594494418/artifacts/17772106875) | Open the Intel disk image (`.dmg`). |
+| 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51594494418/artifacts/17772675226) | Double-click the portable `.exe`. |
+| 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51594494418/artifacts/17771677908) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
 
 ### Run directly from a Mac disk image
 
@@ -26,7 +26,7 @@ Choose your computer below and unzip the download. No terminal or Node.js instal
 3. Double-click **Pocket Perks** inside that window. You can try it without copying it to Applications. Keep the disk mounted while using the app.
 4. Quit Pocket Perks before ejecting the disk. For regular use, drag Pocket Perks into **Applications** before ejecting.
 
-These temporary links expire on **March 18, 2027**. For newer builds, open a successful [Pocket Perks Desktop run](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) and select your platform under **Artifacts**, or check [published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases).
+These temporary links expire on **March 24, 2027**. For newer builds, open a successful [Pocket Perks Desktop run](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) and select your platform under **Artifacts**, or check [published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases).
 
 Mac previews use ad hoc signatures to verify bundle integrity. They lack Developer ID signing and Apple notarization. If macOS reports that the app is damaged, do not bypass the warning. Eject the disk and check for a newer verified build. The operating system may block them. Use sample statements for testing. Guest mode works offline and resets on refresh or quit. Account sign-in requires internet. Confirmed account records are stored in a local PGlite database under the app's user data folder, separate from web and other device records. They persist after sign-out and are not encrypted by Pocket Perks.
 

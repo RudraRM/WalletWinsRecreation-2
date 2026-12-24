@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, arch: arm64, ext: dmg }
+          - { os: macos-15, arch: arm64, ext: dmg }
           - { os: macos-latest, arch: x64, ext: dmg }
           - { os: windows-latest, arch: x64, ext: exe }
           - { os: ubuntu-latest, arch: x64, ext: AppImage }
