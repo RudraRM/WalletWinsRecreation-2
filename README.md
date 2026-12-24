@@ -12,7 +12,7 @@ Choose your computer below and unzip the download. No terminal or Node.js instal
 
 | Computer | Download ZIP | How to open |
 | --- | --- | --- |
-| 🍎 Mac with Apple silicon (M series) | [Previous Apple silicon preview (1.0)](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/50368454981/artifacts/17258163540) | Open the ARM64 disk image (`.dmg`). |
+| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51597084090/artifacts/17772637179) | Open the ARM64 disk image (`.dmg`). |
 | 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51594494418/artifacts/17772106875) | Open the Intel disk image (`.dmg`). |
 | 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51594494418/artifacts/17772675226) | Double-click the portable `.exe`. |
 | 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51594494418/artifacts/17771677908) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
