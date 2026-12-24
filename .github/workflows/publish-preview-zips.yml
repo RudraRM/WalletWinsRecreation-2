@@ -1,0 +1,40 @@
+name: Publish verified Pocket Perks preview ZIPs
+on:
+  push:
+    branches: ['release/pocket-perks-preview-zip-20261224']
+    paths: ['.github/workflows/publish-preview-zips.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'RudraRM/WalletWinsRecreation-2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Verify the four original ZIPs and publish the preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag=v1.0.0-preview
+          test "$(gh api "repos/$repo" --jq .visibility)" = public
+          fetch_zip() {
+            name="Pocket-Perks-$2.zip"
+            gh api "repos/$repo/actions/artifacts/$1/zip" > "$name"
+            echo "$3  $name" | sha256sum -c -
+          }
+          fetch_zip 17258163540 macOS-arm64 bb6db883f9eca28624b6b7d6cabbaf2267b765bc09c7cab15a333e8ed03612e4
+          fetch_zip 17260025260 macOS-x64 8258819ae5eab919494ce90c4c71fc57a3647974092337dcc5bb4aa0ddde6252
+          fetch_zip 17245402500 Windows-x64 bf843bfa0f2312705013803fe2ee1a0f7fdca38c1e9e80e5a477e67e6538c814
+          fetch_zip 17243724798 Linux-x64 853521d4008f843955a0d1c2c9b38a2e9981cb1788b2ed93754bde258ac3f337
+          gh release create "$tag" Pocket-Perks-*.zip --repo "$repo" --prerelease --target 0606510e9fe5893cb44297879ac711ba196f78af --title "Pocket Perks 1.0.0 preview" --notes "Choose the ZIP for your computer and extract it before opening. Use sample statements only. Mac previews are not notarized. If your operating system blocks a build, do not bypass the warning. Mac builds are from 0606510 and Windows and Linux builds from 1089344."
+      - name: Check downloads with no authentication
+        run: |
+          set -euo pipefail
+          for file in Pocket-Perks-*.zip; do
+            curl -fsSL --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.0.0-preview/$file" -o "$file.public"
+            cmp "$file" "$file.public"
+            echo "Verified public download of $file"
+          done
