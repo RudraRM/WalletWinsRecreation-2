@@ -1,5 +1,13 @@
 # Pocket Perks
 
+### International statements and local merchants
+
+Choose the statement country before uploading. US files use USD and month-first dates. Indian and UK files use INR and GBP with day-first dates. ISO dates work across regions. Each wallet uses one currency. Start a fresh guest session to work in another currency. Check dates, amounts, unmatched credits and skipped lines before confirming. Scanned PDFs, unsupported layouts and mixed currencies need a clean export.
+
+In **Rewards → Merchants**, **All categories** includes every imported merchant in the date range, even when net spend or estimated savings are zero. Discounts are estimates. **Compare City** accepts a city, US ZIP, Indian PIN or UK postcode. Choose a category and radius, then select mapped businesses and enter current prices. Distances are straight-line estimates from the search center. Streaming and online shopping show related physical stores or pickup points.
+
+Search needs internet. Location lookups use Zippopotam.us, Postcodes.io, [India Pincode API by Aniket Thapa](https://aniket-thapa.github.io/india-pincode-api/) ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)) and Open-Meteo / GeoNames. Check service terms before commercial deployment. Only location and category filters are sent to Overpass. Listings come from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Coverage varies. Google Maps opens only on request. No statement rows go to the search providers.
+
 ### New in 1.2.0
 
 The dashboard has three tabs. **Overview** keeps the category breakdown, **Rewards** brings together the comparison tools, and **Manage** updates your saved data and rates.
@@ -9,6 +17,8 @@ The dashboard has three tabs. **Overview** keeps the category breakdown, **Rewar
 - **Merchants** estimates savings on net spend by merchant and category. Replace the example 3% with a discount you found. Compare real prices manually or search OpenStreetMap for nearby alternatives. No live offers are implied.
 
 ## Download Pocket Perks · 1.2.0 preview
+
+The links below are the earlier 1.2.0 build. Find the international update in the latest successful [desktop build](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml).
 
 Sign in to GitHub, choose your computer below, and unzip the download. No terminal or Node.js installation is needed.
 

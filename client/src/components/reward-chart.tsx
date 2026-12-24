@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/money";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BarChart, Bar, XAxis, YAxis, Tooltip as RechartsTooltip, ResponsiveContainer, Cell } from "recharts";
@@ -17,13 +18,7 @@ const chartColors = [
   "hsl(280, 60%, 55%)",
 ];
 
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 0,
-  }).format(value);
-}
+
 
 function CustomTooltipContent({ active, payload }: any) {
   if (!active || !payload?.length) return null;
@@ -79,7 +74,7 @@ export function RewardChart({ cards, isLoading }: RewardChartProps) {
                 tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(v) => `$${v}`}
+                tickFormatter={(v) => formatCurrency(Number(v))}
                 width={45}
               />
               <RechartsTooltip content={<CustomTooltipContent />} cursor={false} />

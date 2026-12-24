@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/money";
 import { useState } from "react";
 import { merchantOffers, rewardComparisons } from "@shared/comparison";
 import type { Ledger } from "@shared/ledger";
@@ -12,8 +13,7 @@ import type { Transaction } from "@shared/schema";
 
 const sections = ["Current card", "Other cards", "Merchants"] as const;
 export type Section = typeof sections[number];
-const usd = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
-const money = usd.format;
+const money = formatCurrency;
 const field = "block mt-1 w-full max-w-sm rounded-lg border bg-background p-3";
 const list = "max-h-[28rem] overflow-y-auto divide-y";
 const line = "grid gap-2 py-4 sm:grid-cols-3 sm:items-center [overflow-wrap:anywhere]";
@@ -21,20 +21,32 @@ const note = "text-sm text-muted-foreground";
 
 function MerchantSavings({view}:{view:Ledger}) {
   const [rate,setRate] = useState("3");
-  const offers = merchantOffers(view.transactions,Number(rate));
+  const [category,setCategory]=useState("");
+  const valid=rate.trim()!==""&&Number(rate)>=0&&Number(rate)<=100;
+  const offers = merchantOffers(view.transactions,valid?Number(rate):0);
+  const categories=Array.from(new Set(offers.map(o=>o.category))).sort();
+  const selected=categories.includes(category)?category:"";
+  const visible=offers.filter(o=>!selected||o.category===selected);
   return <>
     <section className="space-y-4 rounded-2xl border bg-card p-5">
       <h2 className="text-xl font-bold">Savings at different merchants</h2>
       <p className={note}>Try a discount from a competing store or a cashback portal. The starting rate is an example. Check eligibility and activate the offer before shopping.</p>
       <label className="block text-sm font-medium">Example discount (%)
-        <input className={field} type="number" min="0.01" max="100" step="0.01" value={rate} onChange={e=>setRate(e.target.value)}/>
+        <input className={field} type="number" min="0" max="100" step="0.01" value={rate} onChange={e=>setRate(e.target.value)}/>
       </label>
-      <ul className={list}>{offers.map(o=><li className={line} key={JSON.stringify([o.merchant,o.category])}>
+      <label className="block text-sm font-medium">Spending category
+        <select className={field} value={selected} onChange={e=>setCategory(e.target.value)}>
+          <option value="">All categories ({offers.length})</option>
+          {categories.map(c=><option key={c}>{c}</option>)}
+        </select>
+      </label>
+      {!valid&&<p role="alert">Enter a percentage from 0 to 100.</p>}
+      <ul className={list}>{visible.map(o=><li className={line} key={JSON.stringify([o.merchant,o.category])}>
         <div><strong>{o.merchant}</strong><p className={note}>{o.category} · {money(o.spend)} net spend</p></div>
-        <span className="text-sm">Compare the same basket below. Aim for {money(o.spend-o.savings)} or less.</span>
-        <strong className="text-primary sm:text-right">Save {money(o.savings)}</strong>
+        <span className="text-sm">{o.spend<=0?"No positive net spend":valid?"Target price · "+money(o.spend-o.savings):"Estimate unavailable"}</span>
+        <strong className="text-primary sm:text-right">{valid?"Save "+money(o.savings):"—"}</strong>
       </li>)}</ul>
-      {!offers.length && <p>{Number(rate)>0 && Number(rate)<=100?"No estimated savings for this period.":"Enter a percentage above 0 and up to 100."}</p>}
+      {!offers.length && <p>No merchants in this period.</p>}
     </section>
     <Nearby/>
   </>;

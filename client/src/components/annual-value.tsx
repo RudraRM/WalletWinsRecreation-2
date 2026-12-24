@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/money";
 import { useState } from "react";
 import { useLedger } from "@/lib/ledger";
 export function AnnualValue() {
@@ -17,14 +18,14 @@ export function AnnualValue() {
     <label className="text-sm">Calendar year <select className="ml-2 min-h-11 rounded-lg border bg-background p-2" value={year} onChange={e=>setSelected(e.target.value)}>{years.map(y=><option key={y}>{y}</option>)}</select></label>
     <p className="text-xs text-muted-foreground">This section uses all imported activity in the chosen calendar year, independently of the dashboard date filter. One full annual fee is deducted per card. Import the full year before judging annual value. These are cash-equivalent percentage estimates, with no point valuation or sign-up bonuses.</p>
     <div className="rounded-xl bg-muted p-4">
-      <strong>12-month estimate after fees · ${(annual(earnedTotal)-fees).toFixed(2)}</strong>
-      <p className="text-sm">Estimated additional rewards · ${annual(extra).toFixed(2)} per year</p>
+      <strong>12-month estimate after fees · {formatCurrency((annual(earnedTotal)-fees))}</strong>
+      <p className="text-sm">Estimated additional rewards · {formatCurrency(annual(extra))} per year</p>
       <p className="text-xs">Based on {months} active month(s) repeated at the same pace. Partial months count as full months. Edit fees in Manage.</p>
     </div>
     {data.cards.map(c=>{
       const earned=data.transactions.filter(t=>t.cardId===c.id&&t.date.startsWith(year)).reduce((s,t)=>s+t.rewardsEarned,0);
       return <div className="flex flex-wrap justify-between gap-2 rounded-lg bg-muted p-3 text-sm" key={c.id}>
-        <strong className="break-words">{c.name}</strong><span>Rewards ${earned.toFixed(2)} − fee ${c.annualFee.toFixed(2)} = <strong>${(earned-c.annualFee).toFixed(2)}</strong></span>
+        <strong className="break-words">{c.name}</strong><span>Rewards {formatCurrency(earned)} − fee {formatCurrency(c.annualFee)} = <strong>{formatCurrency((earned-c.annualFee))}</strong></span>
       </div>;
     })}
   </section>;

@@ -1,8 +1,10 @@
+import type { Region } from "./regions";
 import type { CreditCard, RewardCategory, Transaction, Reward, Insight } from "./schema";
 export type Card = CreditCard & { baseRate?: number };
 export type Row = Omit<Transaction,"date"> & { date: string; importId?: string; refundOf?: string | null; refundPending?: boolean };
 export type Batch = { id:string; name:string; createdAt:string; cardId:string; count:number; deleted?:boolean; rows?:Row[] };
 export interface Ledger {
+  region?:Region;
   cards: Card[]; categories: RewardCategory[]; transactions: Row[]; batches: Batch[];
   rewards?:Reward[]; insights?:Insight[];
   feedback: Record<string,"useful"|"irrelevant"|"necessary">;
@@ -137,11 +139,15 @@ export function ledgerRequest(state:Ledger,method:string,path:string,input:any={
     }
   }
   if(method==="POST" && path==="/api/statements/import") {
+    const region:Region=input.region??"US";
+    if(!["IN","US","GB"].includes(region)) throw new Error("Unsupported country.");
+    if((state.region || state.cards.length) && (state.region??"US")!==region) throw new Error("Use a separate guest session for a different currency.");
     const name=text(input.card?.name,100);
     if(!Array.isArray(input.transactions)||!input.transactions.length||input.transactions.length>5000) throw new Error("Import 1–5,000 rows.");
     let card=state.cards.find(c=>c.name.toLowerCase()===name.toLowerCase());
     const rows=input.transactions.map(validateRow);
     if(rows.some((r:any)=>r.amount===0)) throw new Error("Zero amounts cannot be imported.");
+    state.region=region;
     if(!card){card={id:crypto.randomUUID(),ownerId:null,name,issuer:"Unknown issuer",lastFour:"----",cardType:input.card?.cardType==="Debit Card"?"Debit Card":"Credit Card",color:"blue",annualFee:0,rewardUnit:"cashback",totalRewards:0,baseRate:0};state.cards.push(card);}
     const matches=duplicateRows(state.transactions.filter(t=>t.cardId===card.id),rows);
     if(matches.some((match:boolean,i:number)=>match && !["keep","skip"].includes(input.decisions?.[i])))

@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/money";
 import { useLedger, useRange } from "@/lib/ledger";
 import { RangeControls, LedgerManager } from "@/components/ledger-controls";
 import { statements as makeStatements } from "@shared/ledger";
@@ -36,9 +37,7 @@ type CardStatement = {
   categoryBreakdown: CategoryBreakdown[];
 };
 
-function formatCurrency(value: number) {
-  return `$${value.toFixed(2)}`;
-}
+
 
 function StatementSkeleton() {
   return (

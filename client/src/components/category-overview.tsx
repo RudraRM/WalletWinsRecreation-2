@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/money";
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChartNoAxesColumn, ChevronDown } from "lucide-react";
@@ -7,8 +8,7 @@ import { categoryAdvice } from "@/lib/category-advice";
 import { useLedger } from "@/lib/ledger";
 import type { Transaction } from "@shared/schema";
 
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-const money = (cents: number) => usd.format(cents / 100);
+const money = (cents: number) => formatCurrency(cents / 100);
 
 export function CategoryOverview({ transactions }: { transactions: Transaction[] }) {
   const [selected, setSelected] = useState("");

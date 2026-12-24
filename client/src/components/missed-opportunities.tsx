@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/money";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -17,13 +18,7 @@ const cardColorMap: Record<string, string> = {
   amber: "from-amber-500 to-amber-600",
 };
 
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-  }).format(value);
-}
+
 
 export function MissedOpportunities({ transactions, cards, isLoading }: MissedOpportunitiesProps) {
   if (isLoading) {

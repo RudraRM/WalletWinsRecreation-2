@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/money";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -29,13 +30,7 @@ const categoryIcons: Record<string, React.ComponentType<{ className?: string }>>
   general: CircleDollarSign,
 };
 
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-  }).format(value);
-}
+
 
 function formatDate(date: string | Date) {
   return new Date(date).toLocaleDateString("en-US", {

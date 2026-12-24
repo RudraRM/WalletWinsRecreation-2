@@ -201,7 +201,7 @@ try {
   await guest.getByText("Edit saved transactions",{exact:true}).click();
   const editor=guest.getByTestId("ledger-manager").locator("form").filter({has:guest.getByRole("button",{name:"Save transaction",exact:true})}).first();
   await editor.getByLabel("Merchant",{exact:true}).fill("Edited guest coffee");
-  await editor.getByLabel("Amount $",{exact:true}).fill("20");
+  await editor.getByLabel("Amount USD",{exact:true}).fill("20");
   await editor.getByRole("button",{name:"Save transaction",exact:true}).click();
   await guest.getByText("Changes saved.",{exact:true}).waitFor();
   guest.on("dialog",dialog=>dialog.accept());

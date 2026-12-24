@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/money";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -5,13 +6,7 @@ import { TrendingUp, TrendingDown, CreditCard } from "lucide-react";
 import type { DashboardSummary } from "@shared/schema";
 import { Skeleton } from "@/components/ui/skeleton";
 
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-  }).format(value);
-}
+
 
 interface SummaryCardsProps {
   onSelect: (tab: string) => void;

@@ -1,3 +1,4 @@
+import { formatCurrency } from "./money";
 import type { Transaction } from "@shared/schema";
 
 const rules: Record<string, string[]> = {
@@ -21,7 +22,7 @@ export function categoryAdvice(category: string, rows: Transaction[]) {
   const tips = [...(rules[category] ?? rules.Other)];
   const top = [...rows].sort((a,b)=>b.amount-a.amount)[0];
   if (!top) return tips;
-  const value = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(top.amount);
+  const value = formatCurrency(top.amount);
   const coffee = rows.find(t=>/starbucks|sbux|dunkin|coffee|cafe/i.test(t.merchant));
   const delivery = rows.find(t=>/doordash|uber.?eats|grubhub/i.test(t.merchant));
   const flight = rows.find(t=>/delta|united|airline|southwest/i.test(t.merchant));

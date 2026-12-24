@@ -65,14 +65,14 @@ export interface MerchantOffer {
 }
 
 export function merchantOffers(rows: Row[], rate: number): MerchantOffer[] {
-  if (!Number.isFinite(rate) || rate <= 0 || rate > 100) return [];
+  if (!Number.isFinite(rate) || rate < 0 || rate > 100) return [];
   const groups = new Map<string, MerchantOffer>();
   for (const row of rows) {
     const key = JSON.stringify([row.merchant.trim().toLowerCase(), row.category]);
     const group = groups.get(key) ?? {merchant: row.merchant, category: row.category, spend: 0, savings: 0};
     group.spend = round(group.spend + row.amount);
-    group.savings = round(group.spend * rate / 100);
+    group.savings = round(Math.max(0,group.spend) * rate / 100);
     groups.set(key, group);
   }
-  return Array.from(groups.values()).filter(g => g.savings > 0).sort((a,b) => b.savings - a.savings);
+  return Array.from(groups.values()).sort((a,b) => b.savings - a.savings);
 }

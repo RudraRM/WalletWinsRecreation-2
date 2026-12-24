@@ -1,16 +1,21 @@
+import { discover, type Place } from "@shared/places";
+import { CATEGORIES } from "@shared/categorizer";
+import { formatMoney, regions, type Region } from "@shared/regions";
+import { walletRegion } from "@/lib/money";
+import { formatCurrency } from "@/lib/money";
 import {useState} from "react";
 import {motion,useReducedMotion} from "framer-motion";
 import {breakdown,comparePurchase} from "@shared/comparison";
 import {round,type Ledger} from "@shared/ledger";
 
-const money=(n:number)=>n.toLocaleString("en-US",{style:"currency",currency:"USD"});
+const money=formatCurrency;
 const panel="min-w-0 rounded-2xl border bg-card p-4 sm:p-6 space-y-5";
 const field="mt-1 block w-full min-w-0 rounded-xl border bg-background p-3 text-sm";
 const action="rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground";
-function Bar({label,value,peak,alt=false}:{label:string;value:number;peak:number;alt?:boolean}){
+function Bar({label,value,peak,alt=false,format=money}:{format?:(n:number)=>string;label:string;value:number;peak:number;alt?:boolean}){
   const less=useReducedMotion();
   return <div className="space-y-1.5">
-    <div className="flex flex-wrap justify-between gap-2 text-sm"><span className="min-w-0 break-words">{label}</span><strong>{money(value)}</strong></div>
+    <div className="flex flex-wrap justify-between gap-2 text-sm"><span className="min-w-0 break-words">{label}</span><strong>{format(value)}</strong></div>
     <div aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
       <motion.div initial={false} animate={{width:Math.abs(value)/Math.max(peak,.01)*100+"%"}}
         transition={{duration:less?0:.3}} className={"h-full rounded-full "+(value<0?"bg-rose-500":alt?"bg-amber-500":"bg-emerald-500")}/>
@@ -62,47 +67,72 @@ export function CategoryChart({view}:{view:Ledger}){
 
 export function Nearby(){
   const [area,setArea]=useState("");
-  const [kind,setKind]=useState("Coffee shops");
+  const [region,setRegion]=useState<Region>(walletRegion);
+  const [kind,setKind]=useState<typeof CATEGORIES[number]>("Groceries");
+  const [radius,setRadius]=useState(3);
+  const [results,setResults]=useState<Place[]>([]);
   const [places,setPlaces]=useState(["",""]);
   const [prices,setPrices]=useState<string[]>([]);
   const [status,setStatus]=useState("");
   const [busy,setBusy]=useState(false);
   const [item,setItem]=useState("");
-  const reset=()=>{setPlaces(["",""]);setPrices([]);setStatus("");setItem("")};
+  const reset=()=>{setResults([]);setStatus("")};
+  const local=(value:number)=>formatMoney(value,region);
   async function search(){
-    setBusy(true);setStatus("Searching…");
+    setBusy(true);setResults([]);setStatus("Looking up nearby businesses…");
     try {
-      const tags:Record<string,string>={"Coffee shops":"cafe","Gas stations":"fuel",Hotels:"hotel",Restaurants:"restaurant",Supermarkets:"supermarket"};
-      const query=encodeURIComponent("["+tags[kind]+"] "+area.trim());
-      const response=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6&q="+query,{cache:"no-store",credentials:"omit",referrerPolicy:"origin",signal:AbortSignal.timeout(10000)});
-      if(!response.ok)throw Error();
-      const results:{display_name:string}[]=await response.json();
-      if(!results.length)throw Error();
-      setPlaces(current=>[...current,...Array.from(new Set(results.map(x=>x.display_name))).filter(name=>!current.includes(name))]);
-      setStatus("Check addresses and current prices with each business.");
-    } catch {setStatus("No results available. Add places and prices below.");}
-    finally {setTimeout(()=>setBusy(false),1100)}
+      const found=await discover(region,area,kind,radius);
+      setResults(found.places);
+      setStatus(found.label+" · "+(found.places.length?"Showing "+found.places.length+" listings by distance from the area center.":"No matching listings found. Try a larger radius or another category."));
+    } catch(error){
+      setStatus(error instanceof Error&&/^(Enter |Location |Map service)/.test(error.message)?error.message:"Couldn’t reach the map service. Retry online or enter businesses manually.");
+    } finally {setBusy(false)}
+  }
+  function add(place:Place){
+    const label=place.name+" · "+(place.address||place.km.toFixed(2)+" km");
+    if(places.includes(label))return;
+    const index=places.findIndex((name,i)=>!name.trim()&&!prices[i]);
+    setPlaces(index<0?[...places,label]:places.map((name,i)=>i===index?label:name));
   }
   const ranked=places.map((name,i)=>({name,i,n:Number(prices[i])})).filter(x=>x.name.trim()&&Number.isFinite(x.n)&&x.n>0).sort((a,b)=>a.n-b.n);
   const ready=ranked.length>=2&&item.trim();
+  const info=regions[region];
   return <section className={panel}>
-    <div className="grid gap-3 md:grid-cols-2">
-      <label>Compare<select className={field} disabled={busy} value={kind} onChange={e=>{setKind(e.target.value);reset()}}>
-        {["Coffee shops","Gas stations","Hotels","Restaurants","Supermarkets"].map(k=><option key={k}>{k}</option>)}</select></label>
-      <label>City or ZIP<input className={field} disabled={busy} value={area} placeholder="Optional" onChange={e=>{setArea(e.target.value);reset()}}/></label>
-    </div>
-    <button className={action+" disabled:opacity-50"} disabled={busy||!area.trim()} onClick={search}>Find nearby places</button>
-    <p className="text-xs text-muted-foreground">Search shares the area and business type with OpenStreetMap. No transactions are sent. You can also enter places offline. © OpenStreetMap contributors · openstreetmap.org/copyright</p>
+    <h2 className="text-xl font-bold">Compare City</h2>
+    <form className="space-y-4" onSubmit={e=>{e.preventDefault();if(area.trim()&&!busy)void search()}}>
+      <fieldset disabled={busy} className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <label>Country<select className={field} value={region} onChange={e=>{setRegion(e.target.value as Region);setArea("");reset();setPrices([]);setPlaces(["",""])}}>
+          {Object.entries(regions).map(([code,r])=><option key={code} value={code}>{r.name}</option>)}</select></label>
+        <label>City or {info.code}<input required maxLength={70} className={field} value={area} placeholder={info.example} onChange={e=>{setArea(e.target.value);reset()}}/></label>
+        <label>Category<select className={field} value={kind} onChange={e=>{setKind(e.target.value as typeof kind);reset()}}>
+          {CATEGORIES.map(k=><option key={k}>{k}</option>)}</select></label>
+        <label>Search radius<select className={field} value={radius} onChange={e=>{setRadius(Number(e.target.value));reset()}}>
+          {[1,3,5,10].map(n=><option value={n} key={n}>{n} km</option>)}</select></label>
+      </fieldset>
+      {kind==="Streaming"&&<p>Streaming is online. Search results show local music, video and electronics stores.</p>}
+      {kind==="Online Shopping"&&<p>Search results show parcel lockers, pickup points and post offices.</p>}
+      {kind==="Other"&&<p>Search results include all types of mapped shops.</p>}
+      <button className={action+" disabled:opacity-50"} disabled={busy||!area.trim()}>Find nearby places</button>
+    </form>
+    <p className="text-xs text-muted-foreground">Online lookup sends the city or postal code to Zippopotam.us, Postcodes.io, <a className="underline" href="https://aniket-thapa.github.io/india-pincode-api/" target="_blank" rel="noreferrer">India Pincode API (Aniket Thapa, CC BY-NC 4.0)</a> or Open-Meteo. Overpass (OpenStreetMap France or overpass-api.de) receives coordinates, radius and category only. Coverage varies. © <a className="underline" target="_blank" rel="noreferrer" href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · GeoNames via Open-Meteo</p>
     <p role="status">{status}</p>
+    {area.trim()&&<a className="inline-block text-sm font-semibold underline" target="_blank" rel="noreferrer"
+      href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(({Gas:"Fuel stations",Other:"Shops",General:"Department stores",Transit:"Transit stations",Delivery:"Delivery services",Streaming:"Media stores","Online Shopping":"Parcel pickup points",Travel:"Hotels",Drugstores:"Pharmacies"} as Partial<Record<typeof kind,string>>)[kind]??kind)+encodeURIComponent(" near "+area.trim()+", "+info.name)}>
+      Search this area on Google Maps ↗</a>}
+    <ul className="max-h-80 divide-y overflow-auto">{results.map(place=><li className="flex flex-wrap items-center justify-between gap-2 py-3" key={place.url}>
+      <div className="min-w-0 break-words"><a target="_blank" rel="noreferrer" href={place.url} className="font-semibold underline">{place.name} ↗</a>
+      <p className="text-sm text-muted-foreground">{place.km.toFixed(2)} km · {place.address||"View on map"}</p></div>
+      <button className="rounded-full border px-4 py-2 text-sm" onClick={()=>add(place)}>Add to comparison</button>
+    </li>)}</ul>
     <label className="block">Same item and size, grade or dates<input className={field} placeholder="Example: 12 oz latte" value={item} onChange={e=>setItem(e.target.value)}/></label>
-    <p className="text-sm">Enter current prices for the same item, including fees. Prices are not live.</p>
+    <p className="text-sm">Enter current prices in {info.currency} for the same item, including fees. Prices are not live.</p>
     {places.map((name,i)=><div key={i} className="grid grid-cols-[minmax(0,1fr)_6rem] gap-2">
       <input className={field} aria-label={"Place "+(i+1)} value={name} placeholder="Place name" onChange={e=>setPlaces(places.map((v,j)=>j===i?e.target.value:v))}/>
-      <input className={field} aria-label={"Price "+(i+1)} type="number" min=".01" step=".01" placeholder="$0.00" value={prices[i]??""} onChange={e=>setPrices(Object.assign([...prices],{[i]:e.target.value}))}/>
+      <input className={field} aria-label={"Price "+(i+1)} type="number" min=".01" step=".01" placeholder={local(0)} value={prices[i]??""} onChange={e=>setPrices(Object.assign([...prices],{[i]:e.target.value}))}/>
     </div>)}
     <button className="underline" onClick={()=>setPlaces([...places,""])}>+ Add place</button>
-    {ready&&<div className="space-y-4 rounded-xl border p-4"><strong className="block break-words">{ranked[0].name} · {money(ranked[0].n)} for {item}</strong>
-      {ranked.map(x=><Bar key={x.i} label={x.name} value={x.n} peak={ranked[ranked.length-1].n}/>)}
-      <p>Lowest vs. highest price · {money(ranked[ranked.length-1].n-ranked[0].n)} difference</p></div>}
+    {ready&&<div className="space-y-4 rounded-xl border p-4"><strong className="block break-words">{ranked[0].name} · {local(ranked[0].n)} for {item}</strong>
+      {ranked.map(x=><Bar key={x.i} label={x.name} format={local} value={x.n} peak={ranked[ranked.length-1].n}/>)}
+      <p>Lowest vs. highest price · {local(ranked[ranked.length-1].n-ranked[0].n)} difference</p></div>}
   </section>;
 }

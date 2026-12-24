@@ -1,3 +1,4 @@
+import { walletCurrency } from "@/lib/money";
 import { useState } from "react";
 import { useLedger, changeLedger, exportRows, useRange } from "@/lib/ledger";
 import type { Ledger, Row, Card } from "@shared/ledger";
@@ -62,11 +63,11 @@ function CardForm({card,state,busy,run}:{card:Card;state:Ledger;busy:boolean;run
     <h3 className="break-words font-semibold">{card.name}</h3>
     <div className="grid gap-3 sm:grid-cols-2">
       <label className="text-sm">Base rate %<Input name="baseRate" type="number" required min="0" max="100" step=".01" defaultValue={card.baseRate??0}/></label>
-      <label className="text-sm">Annual fee $<Input name="annualFee" type="number" required min="0" step=".01" defaultValue={card.annualFee}/></label>
+      <label className="text-sm">Annual fee {walletCurrency()}<Input name="annualFee" type="number" required min="0" step=".01" defaultValue={card.annualFee}/></label>
       {state.categories.filter(c=>c.cardId===card.id).map(c=><fieldset key={c.id} className="min-w-0 space-y-2 rounded-lg border p-2">
         <legend className="text-sm">{c.category}</legend>
         <label className="block text-xs">Rate %<Input name={c.id+"rate"} type="number" required min="0" max="100" step=".01" defaultValue={c.rewardRate}/></label>
-        <label className="block text-xs">Monthly spending cap $<Input name={c.id+"cap"} type="number" min="0" step=".01" placeholder="Unlimited" defaultValue={c.maxMonthlySpend??""}/></label>
+        <label className="block text-xs">Monthly spending cap {walletCurrency()}<Input name={c.id+"cap"} type="number" min="0" step=".01" placeholder="Unlimited" defaultValue={c.maxMonthlySpend??""}/></label>
       </fieldset>)}
     </div>
     <p className="text-xs text-muted-foreground">Annual fee {card.annualFee.toFixed(2)}. At the current settings, lifetime imported rewards less one annual fee total {(card.totalRewards-card.annualFee).toFixed(2)}. Compare a full year of activity before assessing annual value.</p>
@@ -80,7 +81,7 @@ function RowForm({row,state,busy,run}:{row:Row;state:Ledger;busy:boolean;run:Run
   }}>
     <label className="text-xs">Merchant<Input name="merchant" required defaultValue={row.merchant}/></label>
     <label className="text-xs">Date<Input name="date" type="date" required defaultValue={row.date.slice(0,10)}/></label>
-    <label className="text-xs">Amount $<Input name="amount" type="number" step=".01" required defaultValue={row.amount}/></label>
+    <label className="text-xs">Amount {walletCurrency()}<Input name="amount" type="number" step=".01" required defaultValue={row.amount}/></label>
     <label className="text-xs">Category<select className="min-h-11 w-full rounded-lg border bg-background p-2" name="category" defaultValue={row.category}>
       {Array.from(new Set([...CATEGORIES,row.category])).map(c=><option key={c}>{c}</option>)}
     </select></label>

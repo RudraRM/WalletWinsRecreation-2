@@ -1,3 +1,4 @@
+import { formatMoney, regions, type Region } from "@shared/regions";
 import { useAuth } from "@/lib/auth";
 import { useLedger } from "@/lib/ledger";
 import { duplicateRows, day } from "@shared/ledger";
@@ -28,13 +29,15 @@ import {
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(value);
-}
+
 
 export default function Onboard() {
   const { isGuest } = useAuth();
   const ledger=useLedger();
+  const [choice,setChoice]=useState<Region>("US");
+  const locked=ledger.data?.region ?? (ledger.data?.cards.length?"US":undefined);
+  const region=locked??choice;
+  const formatCurrency=(value:number)=>formatMoney(value,region);
   const [diagnostics,setDiagnostics]=useState<{warnings:string[];skippedLines:string[]}>({warnings:[],skippedLines:[]});
   const [decisions,setDecisions]=useState<Record<string,string>>({});
   const [expected,setExpected]=useState("");
@@ -70,7 +73,7 @@ export default function Onboard() {
     setAnalyzing(true);
     try {
       const text = await readStatementText(file, extension);
-      const result=readStructuredStatement(text, extension, new Date().getUTCFullYear(), true);
+      const result=readStructuredStatement(text, extension, new Date().getUTCFullYear(), true,region);
       const { cardName: detectedName, transactions: parsed }=result;
       setDiagnostics(result);setDecisions({});setConfirmed(false);setExpected("");
       const categories = Array.from(new Set(parsed.map((transaction) => transaction.category)));
@@ -97,7 +100,7 @@ export default function Onboard() {
     mutationFn: async () => {
       const rates = Object.fromEntries(Object.entries(categoryRates).map(([category, value]) => [category, Number(value)]));
       const response = await apiRequest("POST", "/api/statements/import", {
-        card: { name: cardName.trim(), cardType: card?.cardType ?? (debit ? "Debit Card" : "Credit Card") },
+        region, card: { name: cardName.trim(), cardType: card?.cardType ?? (debit ? "Debit Card" : "Credit Card") },
         transactions: transactions.map(({ id, date, merchant, category, amount, refundOf }) => ({ clientId:id, date, merchant, category, amount, refundOf })),
         decisions:transactions.map(t=>decisions[t.id]),fileName,
         categoryRates: rates,
@@ -201,6 +204,13 @@ export default function Onboard() {
               <CardTitle className="flex items-center gap-2 text-lg"><UploadCloud className="h-5 w-5 text-[var(--leaf)]" /> Statement file</CardTitle>
             </CardHeader>
             <CardContent>
+              <label className="block text-sm font-medium">Statement country
+                <select className="mt-2 block w-full rounded-xl border bg-background p-3" value={region} disabled={!!locked||analyzing}
+                  onChange={event=>setChoice(event.target.value as Region)}>
+                  {Object.entries(regions).map(([code,r])=><option key={code} value={code}>{r.name} · {r.currency}</option>)}
+                </select>
+              </label>
+              <p className="my-3 text-sm text-muted-foreground">Dates use {region==="US"?"month/day/year":"day/month/year"} or ISO format. {locked?"Start a new guest session for a different currency.":"Choose the billing currency before importing. Each wallet uses one currency."}</p>
               <button
                 type="button"
                 onClick={() => fileInput.current?.click()}
@@ -319,7 +329,7 @@ export default function Onboard() {
                         <Input autoComplete="off" id={"merchant-"+transaction.id} aria-label={"Merchant row "+(index+1)} maxLength={200}
                           value={transaction.merchant} placeholder="Enter merchant name"
                           onChange={e=>{setConfirmed(false);setTransactions(rows=>rows.map(t=>t.id===transaction.id?{...t,merchant:e.target.value}:t));}}/>
-                        <p className="mt-0.5 text-xs text-muted-foreground">{new Date(`${transaction.date}T12:00:00`).toLocaleDateString()}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">{new Date(`${transaction.date}T12:00:00`).toLocaleDateString(regions[region].locale)}</p>
                       </div>
                       <Select value={transaction.category} onValueChange={(value) => updateTransaction(transaction.id, "category", value)}>
                         <SelectTrigger className="h-auto min-h-11 w-44 py-2 [&>span]:line-clamp-none [&>span]:min-w-0 [&>span]:truncate [&>span]:leading-6" aria-label={`Category for ${transaction.merchant}`}><SelectValue /></SelectTrigger>

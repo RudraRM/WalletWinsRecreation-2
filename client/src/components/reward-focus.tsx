@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/money";
 import { useLedger, changeLedger } from "@/lib/ledger";
 import { categoryAdvice } from "@/lib/category-advice";
 import { motion } from "framer-motion";
@@ -5,8 +6,7 @@ import { useState } from "react";
 import { Card } from "@/components/ui/card";
 import type { CreditCard, Transaction } from "@shared/schema";
 
-const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-const money = (cents: number) => dollars.format(cents / 100);
+const money = (cents: number) => formatCurrency(cents / 100);
 
 type Group = {
   category: string;

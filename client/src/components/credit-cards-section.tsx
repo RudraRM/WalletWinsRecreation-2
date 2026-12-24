@@ -1,3 +1,4 @@
+import { formatCurrency } from "@/lib/money";
 import { motion } from "framer-motion";
 import { Engraving } from "@/components/card-art";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -22,13 +23,7 @@ const cardGradients: Record<string, string> = {
   rose: "from-rose-500 to-pink-800",
 };
 
-function formatCurrency(value: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-  }).format(value);
-}
+
 
 function CreditCardVisual({ card, cardCategories }: { card: CreditCardType; cardCategories: RewardCategory[] }) {
   const gradient = cardGradients[card.color] || cardGradients.blue;
