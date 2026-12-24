@@ -1,0 +1,41 @@
+name: Publish verified Pocket Perks preview ZIPs
+on:
+  push:
+    branches: ['release/pocket-perks-110-public-zips']
+    paths: ['.github/workflows/publish-preview-zips.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'RudraRM/WalletWinsRecreation-2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Verify the four original ZIPs and publish the preview
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          tag=v1.1.0-preview
+          test "$(gh api "repos/$repo" --jq .visibility)" = public
+          fetch_zip() {
+            name="Pocket-Perks-$2.zip"
+            gh api "repos/$repo/actions/artifacts/$1/zip" > "$name"
+            unzip -Z1 "$name" | grep -F "Pocket-Perks-1.1.0-"
+            echo "$3  $name" | sha256sum -c -
+          }
+          fetch_zip 17772637179 macOS-arm64 9303cef906e129552a0101fa378aa268464e87ea736739e728f3e99f9806ebee
+          fetch_zip 17772675226 Windows-x64 09ad809715d80863b0f2e05a8a709b819268e0cd97e283de2768149158430171
+          fetch_zip 17772106875 macOS-x64 f8a038e3374a09c26758f14d86bfb5c735cc10501ce8f0aeaf7a02b90a7bb71c
+          fetch_zip 17771677908 Linux-x64 315d04000100984c7b848d33004faf528612d6e9e77b1daeb171df7a56d16f14
+          gh release create "$tag" Pocket-Perks-*.zip --repo "$repo" --prerelease --target b1c5168b8f79c2ec9ea35003c4d6917435b7c372 --title "Pocket Perks 1.1.0 preview" --notes "Choose the ZIP for your computer and extract it before opening. Use sample statements only. Mac previews are not notarized. If your operating system blocks a build, do not bypass the warning. Apple silicon build from b1c5168 and Intel Mac, Windows and Linux builds from c5c5e17."
+      - name: Check downloads with no authentication
+        run: |
+          set -euo pipefail
+          for file in Pocket-Perks-*.zip; do
+            curl -fsSL --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.1.0-preview/$file" -o "$file.public"
+            cmp "$file" "$file.public"
+            echo "Verified public download of $file"
+          done
