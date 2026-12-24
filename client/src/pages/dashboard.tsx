@@ -1,3 +1,4 @@
+import {CompareCards,CategoryChart,Nearby} from "@/components/insights";
 import { AnnualValue } from "@/components/annual-value";
 import { RangeControls, LedgerManager } from "@/components/ledger-controls";
 import { useLedger, useRange } from "@/lib/ledger";
@@ -22,7 +23,7 @@ import type { DashboardSummary, CreditCard, RewardCategory, Transaction } from "
 
 export default function Dashboard() {
   const [tab,setTab] = useState("Overview");
-  const tabs = ["Overview","Rewards","Optimize","Spending","Manage"];
+  const tabs = ["Overview","Rewards","Compare Cards","Nearby Savings","Optimize","Spending","Manage"];
   const reduceMotion = useReducedMotion();
   const ledger=useLedger();
   const range=useRange(ledger.data);
@@ -76,14 +77,16 @@ export default function Dashboard() {
               requestAnimationFrame(() => document.getElementById("dashboard-tabs")?.scrollIntoView({block:"start"}));
             }} />
             <Tabs value={tab} onValueChange={setTab} id="dashboard-tabs">
-              <TabsList aria-label="Dashboard views" className="grid h-auto grid-cols-5 rounded-xl">
+              <TabsList aria-label="Dashboard views" className="grid h-auto grid-cols-7 rounded-xl">
                 {tabs.map(name => <TabsTrigger key={name} value={name} className="rounded-lg px-1 py-3 text-xs sm:text-sm">{name}</TabsTrigger>)}
               </TabsList>
               <TabsContent value={tab} key={tab} className="mt-5">
               <DashboardMotion>
-              {tab !== "Overview" && <h2 className="text-xl font-bold">{tab === "Manage" ? "Manage your data" : tab === "Spending" ? "Spending by category" : tab === "Rewards" ? "Rewards by card and purchase" : "Opportunities to review"}</h2>}
+              {tab !== "Overview" && <h2 className="text-xl font-bold">{tab === "Manage" ? "Manage your data" : tab === "Spending" ? "Spending by category" : tab === "Rewards" ? "Rewards by card and purchase" : tab==="Compare Cards"||tab==="Nearby Savings"?tab:"Opportunities to review"}</h2>}
               {tab === "Manage" && <LedgerManager/>}
-              {tab === "Rewards" && <AnnualValue/>}
+              {tab==="Compare Cards" && ledger.data && <CompareCards all={ledger.data} view={range.state}/>}
+              {tab==="Nearby Savings" && <Nearby/>}
+              {tab === "Rewards" && <><CategoryChart view={range.state}/><AnnualValue/></>}
               {tab === "Spending" && <div className="spending-grid grid gap-3 sm:grid-cols-3">
                 {Object.entries((transactions ?? []).reduce<Record<string,number>>((totals,t) => {
                   totals[t.category] = (totals[t.category] ?? 0) + t.amount;

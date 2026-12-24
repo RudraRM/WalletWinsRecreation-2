@@ -118,8 +118,8 @@ try {
     const cardWidth = await overview.evaluate(el => el.clientWidth);
     const chartWidth = await page.getByTestId("savings-chart").evaluate(el => el.offsetWidth);
     assert.ok(chartWidth >= cardWidth - 80, "Savings chart should span the card inside its padding");
-    const selector = await overview.locator("select").boundingBox();
-    const toggle = await overview.getByRole("button",{name:"Hide chart"}).boundingBox();
+    await page.getByRole("button",{name:"Hide chart"}).waitFor();
+    const [selector,toggle] = await overview.evaluate(el => [el.querySelector("select"),el.querySelector("button")].map(node=>node.getBoundingClientRect().toJSON()));
     if (width >= 768) {
       assert.ok(selector.x + selector.width < toggle.x && Math.abs(selector.y-toggle.y)<40);
     } else {
@@ -127,6 +127,24 @@ try {
     }
     await checkPrivacy(page);
     await capture("dashboard");
+    await page.getByRole("tab",{name:"Compare Cards"}).click();
+    await page.getByLabel("Choose a purchase").waitFor();
+    await capture("compare");
+    await page.getByRole("tab",{name:"Nearby Savings"}).click();
+    await page.getByPlaceholder("Example: 12 oz latte").fill("Latte");
+    for(const [i,name,price] of [[1,"River Coffee","6.50"],[2,"Oak Cafe","4.25"]]){
+      await page.getByLabel("Place "+i,{exact:true}).fill(name);
+      await page.getByLabel("Price "+i,{exact:true}).fill(price);
+    }
+    await page.getByText(/2.25 difference/).waitFor();
+    await capture("nearby");
+    await page.getByRole("tab",{name:"Rewards",exact:true}).click();
+    await page.getByText(/12-month estimate/).waitFor();
+    await capture("rewards");
+    if(width===1440){
+      const shot=await page.getByRole("tabpanel").locator("section").first().screenshot({type:"jpeg",quality:74});
+      for(const part of shot.toString("base64").match(/.{1,2500}/g)) console.log("DEMO_IMG "+part);
+    }
     await page.getByRole("link", { name:"Statements", exact:true }).click();
     await page.getByText("Spending by card", {exact:true}).waitFor();
     await page.getByTestId("button-category-travel").first().click();
