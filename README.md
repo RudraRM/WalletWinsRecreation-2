@@ -1,5 +1,11 @@
 # Pocket Perks
 
+### New in 1.1
+
+- **Compare Cards** ranks the same imported purchase across selected cards with monthly limits applied.
+- **Nearby Savings** searches OpenStreetMap by area and business type only on request. Enter matching prices yourself. Offline comparisons work without a search. Entries reset when leaving this tab.
+- **Rewards** switches between expenses and estimated rewards by category. Annual projections repeat the average active month across 12 months and deduct annual fees once.
+
 ## Download Pocket Perks · 1.0.0 preview
 
 Choose your computer below and unzip the download. No terminal or Node.js installation is needed.
