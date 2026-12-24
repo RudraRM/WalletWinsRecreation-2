@@ -53,7 +53,7 @@ export function CategoryChart({view}:{view:Ledger}){
   return <section className={panel}>
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[["Spent",total("spent")],["Earned",total("earned")],["Missed",total("missed")],["Potential",total("earned")+total("missed")]].map(([label,n])=>
       <div key={label} className="rounded-xl bg-muted p-3 text-sm">{label}<strong className="block break-words text-lg">{money(Number(n))}</strong></div>)}</div>
-    <div className="flex flex-wrap gap-2">{["Rewards","Expenses"].map((label,i)=><button key={label} aria-pressed={rewards===(i===0)} className={action+" aria-pressed:opacity-100 opacity-70"} onClick={()=>toggle(i===0)}>{label}</button>)}</div>
+    <div className="flex flex-wrap gap-2">{["Rewards","Expenses"].map((label,i)=><button key={label} aria-pressed={rewards===(i===0)} className={rewards===(i===0)?action:"rounded-full border px-5 py-3 text-sm font-semibold"} onClick={()=>toggle(i===0)}>{label}</button>)}</div>
     {groups.map(g=><div key={g.category} className="grid gap-3 border-t pt-4 md:grid-cols-[1fr_3fr]"><strong>{g.category}</strong>
       <div className="space-y-2">{rewards?<><Bar label="Earned" value={g.earned} peak={peak}/><Bar label="Missed" alt value={g.missed} peak={peak}/></>:<Bar label={g.spent<0?"Net credit":"Net spending"} value={g.spent} peak={peak}/>}</div></div>)}
     <p className="text-xs text-muted-foreground">Potential adds estimated missed rewards on individual purchases to net earned rewards. Refunds reduce earnings. Card limits may prevent earning every opportunity together.</p>
@@ -78,7 +78,7 @@ export function Nearby(){
       if(!response.ok)throw Error();
       const results:{display_name:string}[]=await response.json();
       if(!results.length)throw Error();
-      setPlaces([...new Set([...places,...results.map(x=>x.display_name)])]);
+      setPlaces(current=>[...current,...Array.from(new Set(results.map(x=>x.display_name))).filter(name=>!current.includes(name))]);
       setStatus("Check addresses and current prices with each business.");
     } catch {setStatus("No results available. Add places and prices below.");}
     finally {setTimeout(()=>setBusy(false),1100)}

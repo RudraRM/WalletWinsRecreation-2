@@ -33,5 +33,5 @@ export function breakdown(rows:Row[]) {
     if(row.amount>0) g.missed=round(g.missed+Math.max(0,(row.optimalRewards??0)-row.rewardsEarned));
     groups.set(row.category,g);
   }
-  return [...groups.values()].sort((a,b)=>b.spent-a.spent);
+  return Array.from(groups.values()).sort((a,b)=>b.spent-a.spent);
 }
