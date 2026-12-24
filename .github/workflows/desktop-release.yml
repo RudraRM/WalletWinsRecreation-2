@@ -14,8 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, arch: arm64, ext: dmg }
-          - { os: macos-latest, arch: x64, ext: dmg }
+          - { os: macos-26, arch: arm64, ext: dmg }
+          - { os: macos-15-intel, arch: x64, ext: dmg }
           - { os: windows-latest, arch: x64, ext: exe }
           - { os: ubuntu-latest, arch: x64, ext: AppImage }
     runs-on: ${{ matrix.os }}
@@ -52,15 +52,10 @@ jobs:
           executable="$mount_dir/Pocket Perks.app/Contents/MacOS/Pocket Perks"
           test -x "$executable"
           codesign --verify --deep --strict --verbose=2 "$mount_dir/Pocket Perks.app"
-          if [[ "${{ matrix.arch }}" == x64 ]]; then
-            lipo -archs "$executable" | grep -w x86_64
-            if ! arch -x86_64 /usr/bin/true; then
-              echo "::warning::Intel bundle verified, but this runner cannot execute Intel apps."
-              exit 0
-            fi
-          else
-            lipo -archs "$executable" | grep -w arm64
-          fi
+          expected="${{ matrix.arch }}"
+          if [[ "$expected" == "x64" ]]; then expected=x86_64; fi
+          test "$(uname -m)" = "$expected"
+          lipo -archs "$executable" | grep -w "$expected"
           "$executable" --desktop-smoke 2>&1 | tee "$RUNNER_TEMP/desktop-smoke.log"
           grep -Fq 'Desktop smoke passed' "$RUNNER_TEMP/desktop-smoke.log"
       - name: Launch packaged Windows app
