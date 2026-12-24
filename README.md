@@ -10,25 +10,25 @@ The dashboard has three tabs. **Overview** keeps the category breakdown, **Rewar
 
 ## Download Pocket Perks · 1.2.0 preview
 
-Choose your computer below and unzip the download. No terminal or Node.js installation is needed.
+Sign in to GitHub, choose your computer below, and unzip the download. No terminal or Node.js installation is needed.
 
 | Computer | Download ZIP | How to open |
 | --- | --- | --- |
-| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) | Open the ARM64 disk image (`.dmg`). |
-| 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) | Open the Intel disk image (`.dmg`). |
-| 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) | Double-click the portable `.exe`. |
-| 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
+| 🍎 Mac with Apple silicon (M series) | [Track Apple silicon build](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51666714675) | Open the ARM64 disk image (`.dmg`). |
+| 🍎 Mac with Intel | [Track Intel Mac build](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51666714675) | Open the Intel disk image (`.dmg`). |
+| 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51666714675/artifacts/17801001952) | Double-click the portable `.exe`. |
+| 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51666714675/artifacts/17801121792) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
 
 ### Run directly from a Mac disk image
 
-**Replacing an older Mac preview?** Eject the old disk first. The corrected downloads above have the same filenames as the original builds. Extract the new ZIP into a fresh folder so you can identify the right disk image.
+**Replacing an older Mac preview?** Eject the old disk first. The ZIP filenames are the same across versions. Extract the new ZIP into a fresh folder so you can identify the right disk image.
 
 1. Check **Apple menu → About This Mac**. Choose Apple silicon for an M-series chip or Intel for an Intel processor.
 2. Double-click the extracted **.dmg**. If a window doesn't appear, open the mounted disk under **Locations** in Finder.
 3. Double-click **Pocket Perks** inside that window. You can try it without copying it to Applications. Keep the disk mounted while using the app.
 4. Quit Pocket Perks before ejecting the disk. For regular use, drag Pocket Perks into **Applications** before ejecting.
 
-GitHub requires sign-in for Actions artifacts. Downloads expire after the retention period. For newer builds, open a successful [Pocket Perks Desktop run](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) and select your platform under **Artifacts**, or check [published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases).
+The [1.2.0 build](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51666714675) downloads expire on March 24, 2027. For newer builds, open a successful [Pocket Perks Desktop run](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) and select your platform under **Artifacts**, or check [published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases).
 
 Mac previews use ad hoc signatures to verify bundle integrity. They lack Developer ID signing and Apple notarization. If macOS reports that the app is damaged, do not bypass the warning. Eject the disk and check for a newer verified build. The operating system may block them. Use sample statements for testing. Guest mode works offline and resets on refresh or quit. Account sign-in requires internet. Confirmed account records are stored in a local PGlite database under the app's user data folder, separate from web and other device records. They persist after sign-out and are not encrypted by Pocket Perks.
 
