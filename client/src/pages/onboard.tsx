@@ -45,6 +45,7 @@ export default function Onboard() {
   const fileInput = useRef<HTMLInputElement>(null);
   const [step, setStep] = useState<"upload" | "review" | "done">("upload");
   const [fileName, setFileName] = useState("");
+  const [debit,setDebit] = useState(false);
   const [cardName, setCardName] = useState("");
   const [transactions, setTransactions] = useState<ImportedTransaction[]>([]);
   const [categoryRates, setCategoryRates] = useState<Record<string, string>>({});
@@ -74,7 +75,7 @@ export default function Onboard() {
       setDiagnostics(result);setDecisions({});setConfirmed(false);setExpected("");
       const categories = Array.from(new Set(parsed.map((transaction) => transaction.category)));
       setFileName(file.name);
-      setCardName(detectedName ?? "");
+      setDebit(false);setCardName(detectedName ?? "");
       setTransactions(parsed);
       const known=ledger.data?.cards.find(c=>c.name.toLowerCase()===(detectedName??"").toLowerCase());
       setCategoryRates(Object.fromEntries(categories.map(category=>[category,String(ledger.data?.categories.find(c=>c.cardId===known?.id&&c.category===category)?.rewardRate??known?.baseRate??1)])));
@@ -96,7 +97,7 @@ export default function Onboard() {
     mutationFn: async () => {
       const rates = Object.fromEntries(Object.entries(categoryRates).map(([category, value]) => [category, Number(value)]));
       const response = await apiRequest("POST", "/api/statements/import", {
-        card: { name: cardName.trim() },
+        card: { name: cardName.trim(), cardType: card?.cardType ?? (debit ? "Debit Card" : "Credit Card") },
         transactions: transactions.map(({ id, date, merchant, category, amount, refundOf }) => ({ clientId:id, date, merchant, category, amount, refundOf })),
         decisions:transactions.map(t=>decisions[t.id]),fileName,
         categoryRates: rates,
@@ -133,7 +134,7 @@ export default function Onboard() {
       transaction.id === id ? { ...transaction, [field]: value } : transaction,
     ));
     setConfirmed(false);
-    if (!categoryRates[value]) setCategoryRates((current) => ({ ...current, [value]: "1" }));
+    if (!categoryRates[value]) setCategoryRates((current) => ({ ...current, [value]: (card?.cardType==="Debit Card" || (!card && debit)) ? "0" : "1" }));
   };
 
   const removeTransaction = (id: string) => {
@@ -249,8 +250,17 @@ export default function Onboard() {
                   <Input autoComplete="off" id="cardName" value={cardName} list="known-cards" onChange={(event) => {
                     setCardName(event.target.value);setConfirmed(false);
                     const known=ledger.data?.cards.find(c=>c.name.toLowerCase()===event.target.value.trim().toLowerCase());
+                    if(!known && card) setCategoryRates(Object.fromEntries(usedCategories.map(category=>[category,debit?"0":"1"])));
                     if(known) setCategoryRates(Object.fromEntries(usedCategories.map(category=>[category,String(ledger.data?.categories.find(c=>c.cardId===known.id&&c.category===category)?.rewardRate??known.baseRate??0)])));
                   }} maxLength={100} placeholder="Enter your card name if the statement omits it" data-testid="input-card-name" />
+                  {!card && <label className="flex items-center gap-2 text-sm">
+                    Card type<select className="rounded-lg border bg-background p-2" value={debit?"debit":"credit"} onChange={event=>{
+                      const checked=event.target.value==="debit";
+                      setDebit(checked);
+                      setConfirmed(false);
+                      setCategoryRates(Object.fromEntries(usedCategories.map(category=>[category,checked?"0":"1"])));
+                    }}><option value="credit">Credit card</option><option value="debit">Debit card (start at 0%)</option></select>
+                  </label>}
                   <datalist id="known-cards">{ledger.data?.cards.map(c=><option key={c.id} value={c.name}/>)}</datalist>
                 </div>
                 <p className="text-xs leading-relaxed text-muted-foreground sm:col-span-2">
@@ -262,7 +272,7 @@ export default function Onboard() {
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg">Reward rates by category</CardTitle>
-                <p className="text-xs leading-relaxed text-muted-foreground">New cards start at 1%. Changing an existing category rate recalculates all imported history for that card. Set your card's actual earn rate for each category; transaction files generally do not include rewards data.</p>
+                <p className="text-xs leading-relaxed text-muted-foreground">New credit cards start at 1%. Use 0% for non-rewards cards. Changing an existing category rate recalculates all imported history for that card. Set your card's actual earn rate for each category; transaction files generally do not include rewards data.</p>
               </CardHeader>
               <CardContent className="grid gap-3 sm:grid-cols-2">
                 {Object.entries(categoryRates).map(([category, rate]) => (

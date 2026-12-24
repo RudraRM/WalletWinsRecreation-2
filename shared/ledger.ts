@@ -142,7 +142,7 @@ export function ledgerRequest(state:Ledger,method:string,path:string,input:any={
     let card=state.cards.find(c=>c.name.toLowerCase()===name.toLowerCase());
     const rows=input.transactions.map(validateRow);
     if(rows.some((r:any)=>r.amount===0)) throw new Error("Zero amounts cannot be imported.");
-    if(!card){card={id:crypto.randomUUID(),ownerId:null,name,issuer:"Unknown issuer",lastFour:"----",cardType:"Credit Card",color:"blue",annualFee:0,rewardUnit:"cashback",totalRewards:0,baseRate:0};state.cards.push(card);}
+    if(!card){card={id:crypto.randomUUID(),ownerId:null,name,issuer:"Unknown issuer",lastFour:"----",cardType:input.card?.cardType==="Debit Card"?"Debit Card":"Credit Card",color:"blue",annualFee:0,rewardUnit:"cashback",totalRewards:0,baseRate:0};state.cards.push(card);}
     const matches=duplicateRows(state.transactions.filter(t=>t.cardId===card.id),rows);
     if(matches.some((match:boolean,i:number)=>match && !["keep","skip"].includes(input.decisions?.[i])))
       return {reviewRequired:true,matches};

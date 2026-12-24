@@ -1,5 +1,4 @@
-import {CompareCards,CategoryChart,Nearby} from "@/components/insights";
-import { AnnualValue } from "@/components/annual-value";
+import { Rewards, type Section } from "@/components/rewards";
 import { RangeControls, LedgerManager } from "@/components/ledger-controls";
 import { useLedger, useRange } from "@/lib/ledger";
 import { summary as makeSummary } from "@shared/ledger";
@@ -7,14 +6,8 @@ import { DashboardMotion } from "@/components/dashboard-motion";
 import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Brand } from "@/components/site-header";
-import { RewardFocus } from "@/components/reward-focus";
-import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
 import { SummaryCards } from "@/components/summary-cards";
-import { CreditCardsSection } from "@/components/credit-cards-section";
-import { TransactionsSection } from "@/components/transactions-section";
-import { RewardChart } from "@/components/reward-chart";
-import { MissedOpportunities } from "@/components/missed-opportunities";
 import { CategoryOverview } from "@/components/category-overview";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
@@ -23,13 +16,13 @@ import type { DashboardSummary, CreditCard, RewardCategory, Transaction } from "
 
 export default function Dashboard() {
   const [tab,setTab] = useState("Overview");
-  const tabs = ["Overview","Rewards","Compare Cards","Nearby Savings","Optimize","Spending","Manage"];
+  const [section,setSection] = useState<Section>("Current card");
+  const tabs = ["Overview","Rewards","Manage"];
   const reduceMotion = useReducedMotion();
   const ledger=useLedger();
   const range=useRange(ledger.data);
   const summary=ledger.data?makeSummary(range.state):undefined;
   const cards=ledger.data?range.state.cards:undefined;
-  const categories=ledger.data?.categories;
   const transactions=ledger.data?range.state.transactions as unknown as Transaction[]:undefined;
   const summaryLoading=ledger.isLoading, cardsLoading=ledger.isLoading, categoriesLoading=ledger.isLoading, transactionsLoading=ledger.isLoading;
 
@@ -73,40 +66,19 @@ export default function Dashboard() {
         ) : (
           <>
             <SummaryCards summary={summary} isLoading={summaryLoading} onSelect={value => {
-              setTab(value);
+              setSection(value==="Optimize"?"Other cards":"Current card");
+              setTab("Rewards");
               requestAnimationFrame(() => document.getElementById("dashboard-tabs")?.scrollIntoView({block:"start"}));
             }} />
-            <Tabs value={tab} onValueChange={setTab} id="dashboard-tabs">
-              <TabsList aria-label="Dashboard views" className="grid h-auto grid-cols-7 rounded-xl">
+            <Tabs value={tab} onValueChange={value=>{setTab(value);setSection("Current card");}} id="dashboard-tabs">
+              <TabsList aria-label="Dashboard views" className="grid h-auto grid-cols-3 rounded-xl">
                 {tabs.map(name => <TabsTrigger key={name} value={name} className="rounded-lg px-1 py-3 text-xs sm:text-sm">{name}</TabsTrigger>)}
               </TabsList>
               <TabsContent value={tab} key={tab} className="mt-5">
               <DashboardMotion>
-              {tab !== "Overview" && <h2 className="text-xl font-bold">{tab === "Manage" ? "Manage your data" : tab === "Spending" ? "Spending by category" : tab === "Rewards" ? "Rewards by card and purchase" : tab==="Compare Cards"||tab==="Nearby Savings"?tab:"Opportunities to review"}</h2>}
-              {tab === "Manage" && <LedgerManager/>}
-              {tab==="Compare Cards" && ledger.data && <CompareCards all={ledger.data} view={range.state}/>}
-              {tab==="Nearby Savings" && <Nearby/>}
-              {tab === "Rewards" && <><CategoryChart view={range.state}/><AnnualValue/></>}
-              {tab === "Spending" && <div className="spending-grid grid gap-3 sm:grid-cols-3">
-                {Object.entries((transactions ?? []).reduce<Record<string,number>>((totals,t) => {
-                  totals[t.category] = (totals[t.category] ?? 0) + t.amount;
-                  return totals;
-                },Object.create(null))).sort((a,b)=>b[1]-a[1]).map(([category,total]) =>
-                  <motion.div whileHover={reduceMotion ? undefined : {y:-3}} key={category} className="spending-tile flex justify-between gap-2 rounded-xl border bg-card p-4 text-sm">{category}<strong>${total.toFixed(2)}</strong></motion.div>)}
-              </div>}
+              {tab === "Manage" && <><h2 className="text-xl font-bold">Manage your data</h2><LedgerManager/></>}
+              {tab === "Rewards" && ledger.data && <Rewards all={ledger.data} view={range.state} section={section} onChange={setSection}/>}
               {tab === "Overview" && transactions && <CategoryOverview transactions={transactions} />}
-              {tab === "Optimize" && <>
-            <MissedOpportunities transactions={transactions} cards={cards} isLoading={transactionsLoading || cardsLoading} />
-            {transactions?.length && cards?.length ? (
-              <RewardFocus transactions={transactions} cards={cards} />
-            ) : null}
-            </>}
-            {tab === "Rewards" && <div className={cards?.length === 1 ? "dashboard-pair single-card" : "dashboard-pair"}>
-              <RewardChart cards={cards} isLoading={cardsLoading} />
-              <CreditCardsSection cards={cards} categories={categories} isLoading={cardsLoading || categoriesLoading} />
-            </div>}
-            {(tab === "Spending" || tab === "Rewards") && <TransactionsSection transactions={transactions} cards={cards} isLoading={transactionsLoading || cardsLoading} />
-            }
             </DashboardMotion>
             </TabsContent>
             </Tabs>

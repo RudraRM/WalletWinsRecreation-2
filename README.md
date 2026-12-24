@@ -1,21 +1,23 @@
 # Pocket Perks
 
-### New in 1.1
+### New in 1.2.0
 
-- **Compare Cards** ranks the same imported purchase across selected cards with monthly limits applied.
-- **Nearby Savings** searches OpenStreetMap by area and business type only on request. Enter matching prices yourself. Offline comparisons work without a search. Entries reset when leaving this tab.
-- **Rewards** switches between expenses and estimated rewards by category. Annual projections repeat the average active month across 12 months and deduct annual fees once.
+The dashboard has three tabs. **Overview** keeps the category breakdown, **Rewards** brings together the comparison tools, and **Manage** updates your saved data and rates.
 
-## Download Pocket Perks · 1.1.0 preview
+- **Current card** lists purchases and refunds by date. Choose a debit or credit card to see its estimated rewards. New debit cards start at 0%. Enter your actual rates during import or edit them in Manage. Statements generally omit posted rewards.
+- **Other cards** shows what each purchase earned, the best card in your wallet, and the difference. Each comparison uses the limits available on that date. Switching several purchases could use up the same limit. Compare individual purchases and review optimization tips here.
+- **Merchants** estimates savings on net spend by merchant and category. Replace the example 3% with a discount you found. Compare real prices manually or search OpenStreetMap for nearby alternatives. No live offers are implied.
+
+## Download Pocket Perks · 1.2.0 preview
 
 Choose your computer below and unzip the download. No terminal or Node.js installation is needed.
 
 | Computer | Download ZIP | How to open |
 | --- | --- | --- |
-| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51597084090/artifacts/17772637179) | Open the ARM64 disk image (`.dmg`). |
-| 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51594494418/artifacts/17772106875) | Open the Intel disk image (`.dmg`). |
-| 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51594494418/artifacts/17772675226) | Double-click the portable `.exe`. |
-| 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51594494418/artifacts/17771677908) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
+| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) | Open the ARM64 disk image (`.dmg`). |
+| 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) | Open the Intel disk image (`.dmg`). |
+| 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) | Double-click the portable `.exe`. |
+| 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
 
 ### Run directly from a Mac disk image
 
@@ -26,7 +28,7 @@ Choose your computer below and unzip the download. No terminal or Node.js instal
 3. Double-click **Pocket Perks** inside that window. You can try it without copying it to Applications. Keep the disk mounted while using the app.
 4. Quit Pocket Perks before ejecting the disk. For regular use, drag Pocket Perks into **Applications** before ejecting.
 
-These temporary links expire on **March 24, 2027**. For newer builds, open a successful [Pocket Perks Desktop run](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) and select your platform under **Artifacts**, or check [published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases).
+GitHub requires sign-in for Actions artifacts. Downloads expire after the retention period. For newer builds, open a successful [Pocket Perks Desktop run](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) and select your platform under **Artifacts**, or check [published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases).
 
 Mac previews use ad hoc signatures to verify bundle integrity. They lack Developer ID signing and Apple notarization. If macOS reports that the app is damaged, do not bypass the warning. Eject the disk and check for a newer verified build. The operating system may block them. Use sample statements for testing. Guest mode works offline and resets on refresh or quit. Account sign-in requires internet. Confirmed account records are stored in a local PGlite database under the app's user data folder, separate from web and other device records. They persist after sign-out and are not encrypted by Pocket Perks.
 
@@ -45,7 +47,7 @@ The desktop workflow runs on this feature branch, pull requests, main, manual di
 - ✏️ **Review and rename** — Correct merchant names, amounts, and categories before saving.
 - 🔎 **Duplicate review** — Decide whether matching rows are legitimate repeat purchases or transactions already imported.
 - ↩️ **Refunds without the roadblock** — Clear matches are handled automatically. Unmatched refunds import with their reward adjustment marked pending.
-- 📊 **Explore your spending** — Switch between Overview, Rewards, Optimize, Spending, and Manage.
+- 📊 **Explore your spending** — Switch between Overview, Rewards, and Manage.
 - 🎯 **Practical tips** — Get category and merchant suggestions, then mark them useful, irrelevant, or necessary.
 - 🧮 **More useful estimates** — Configure base rates, monthly category caps, and annual fees.
 - 🗓️ **Pick your period** — Filter transactions by date and export the selected range to CSV.

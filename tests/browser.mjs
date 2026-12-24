@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
-const browser = await chromium.launch({ channel: "chrome" });
+const browser = await chromium.launch({ ...(process.env.CHROME_PATH ? {executablePath:process.env.CHROME_PATH} : {channel:"chrome"}) });
 async function checkPrivacy(page) {
   const keys = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)]);
   assert.deepEqual(keys.filter(key => /^(walletwins|sb-)/.test(key)), []);
@@ -74,14 +74,17 @@ try {
     await page.getByRole("checkbox").check();
     await page.getByTestId("button-submit-import").click();
     await page.waitForURL("**/dashboard");
+    await page.getByRole("tablist",{name:"Dashboard views"}).waitFor();
+    assert.deepEqual(await page.getByRole("tablist",{name:"Dashboard views"}).getByRole("tab").allTextContents(),["Overview","Rewards","Manage"]);
     await page.getByTestId("pending-refunds").waitFor();
-    await page.getByRole("tab",{name:"Optimize",exact:true}).click();
+    await page.getByRole("tab",{name:"Rewards",exact:true}).click();
+    await page.getByRole("button",{name:"Other cards",exact:true}).click();
     await page.getByTestId("where-to-optimize").waitFor();
     await page.getByRole("button", { name:"15%", exact:true }).click();
     await page.getByRole("button",{name:/Starbucks.*Optional coffee/}).click();
-    for (const [label,tab] of [["Estimated rewards","Rewards"],["Imported spend","Spending"],["Potential improvement","Optimize"]]) {
+    for (const [label,tab] of [["Estimated rewards","Current card"],["Imported spend","Current card"],["Potential improvement","Other cards"]]) {
       await page.locator("button.metric").filter({hasText:label}).click();
-      await page.getByRole("tab",{name:tab,selected:true}).waitFor();
+      await page.getByRole("button",{name:tab,exact:true,pressed:true}).waitFor();
     }
     await page.getByRole("button",{name:/Starbucks.*Optional coffee/}).waitFor();
     await page.getByRole("tab",{name:"Overview"}).click();
@@ -127,10 +130,11 @@ try {
     }
     await checkPrivacy(page);
     await capture("dashboard");
-    await page.getByRole("tab",{name:"Compare Cards"}).click();
+    await page.getByRole("tab",{name:"Rewards",exact:true}).click();
+    await page.getByRole("button",{name:"Other cards",exact:true}).click();
     await page.getByLabel("Choose a purchase").waitFor();
     await capture("compare");
-    await page.getByRole("tab",{name:"Nearby Savings"}).click();
+    await page.getByRole("button",{name:"Merchants",exact:true}).click();
     await page.getByPlaceholder("Example: 12 oz latte").fill("Latte");
     for(const [i,name,price] of [[1,"River Coffee","6.50"],[2,"Oak Cafe","4.25"]]){
       await page.getByLabel("Place "+i,{exact:true}).fill(name);
@@ -139,6 +143,7 @@ try {
     await page.getByText(/2.25 difference/).waitFor();
     await capture("nearby");
     await page.getByRole("tab",{name:"Rewards",exact:true}).click();
+    await page.getByRole("button",{name:"Current card",exact:true}).click();
     await page.getByText(/12-month estimate/).waitFor();
     await capture("rewards");
     if(width===1440){
@@ -179,13 +184,14 @@ try {
   await guest.getByTestId("savings-chart").getByText("$9.00",{exact:true}).waitFor();
   await guest.getByRole("button",{name:"15%",exact:true}).click();
   await guest.getByTestId("savings-chart").getByText("$1.50",{exact:true}).waitFor();
-  await guest.getByRole("tab",{name:"Spending"}).click();
+  await guest.getByRole("tab",{name:"Rewards",exact:true}).click();
   await guest.getByText("Starbucks Guest",{exact:true}).first().waitFor();
   await checkPrivacy(guest);
   await guest.getByRole("link",{name:"Statements",exact:true}).click();
   await guest.getByText("Guest only",{exact:true}).first().waitFor();
   await guest.getByRole("link",{name:"Dashboard",exact:true}).click();
-  await guest.getByRole("tab",{name:"Optimize",exact:true}).click();
+  await guest.getByRole("tab",{name:"Rewards",exact:true}).click();
+    await guest.getByRole("button",{name:"Other cards",exact:true}).click();
   await guest.getByRole("button",{name:/Starbucks.*Optional coffee/}).click();
   await guest.getByRole("button",{name:"Necessary purchase",exact:true}).click();
   await guest.getByText("No tips remain in this view.",{exact:false}).waitFor();
@@ -202,7 +208,7 @@ try {
   await guest.getByRole("button",{name:"Delete import",exact:true}).click();
   await guest.getByRole("button",{name:"Undo deletion",exact:true}).click();
   await guest.getByRole("button",{name:"Delete import",exact:true}).waitFor();
-  await guest.getByRole("tab",{name:"Spending",exact:true}).click();
+  await guest.getByRole("tab",{name:"Rewards",exact:true}).click();
   const download=guest.waitForEvent("download");
   await guest.getByRole("button",{name:"Export CSV",exact:true}).click();
   assert.equal((await download).suggestedFilename(),"Pocket-Perks-transactions.csv");

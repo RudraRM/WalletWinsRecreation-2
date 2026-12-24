@@ -35,3 +35,44 @@ export function breakdown(rows:Row[]) {
   }
   return Array.from(groups.values()).sort((a,b)=>b.spent-a.spent);
 }
+
+export interface RewardsCalculation {
+  purchase: Row;
+  used: Ledger["cards"][number];
+  best: Ledger["cards"][number];
+  potential: number;
+  missed: number;
+}
+
+// The ledger quotes each purchase before date/card filtering, preserving earlier cap use.
+export function rewardComparisons(view: Ledger): RewardsCalculation[] {
+  const cards = new Map(view.cards.map(card => [card.id, card]));
+  return view.transactions.flatMap(purchase => {
+    const used = cards.get(purchase.cardId);
+    if (!used || purchase.amount <= 0) return [];
+    const alternative = cards.get(purchase.optimalCardId ?? "");
+    const potential = alternative ? Math.max(purchase.rewardsEarned, purchase.optimalRewards ?? 0) : purchase.rewardsEarned;
+    const missed = round(potential - purchase.rewardsEarned);
+    return [{purchase, used, best: alternative && missed > 0 ? alternative : used, potential, missed}];
+  }).sort((a,b) => b.missed - a.missed);
+}
+
+export interface MerchantOffer {
+  merchant: string;
+  category: string;
+  spend: number;
+  savings: number;
+}
+
+export function merchantOffers(rows: Row[], rate: number): MerchantOffer[] {
+  if (!Number.isFinite(rate) || rate <= 0 || rate > 100) return [];
+  const groups = new Map<string, MerchantOffer>();
+  for (const row of rows) {
+    const key = JSON.stringify([row.merchant.trim().toLowerCase(), row.category]);
+    const group = groups.get(key) ?? {merchant: row.merchant, category: row.category, spend: 0, savings: 0};
+    group.spend = round(group.spend + row.amount);
+    group.savings = round(group.spend * rate / 100);
+    groups.set(key, group);
+  }
+  return Array.from(groups.values()).filter(g => g.savings > 0).sort((a,b) => b.savings - a.savings);
+}
