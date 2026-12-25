@@ -1,44 +1,38 @@
 # Pocket Perks
 
-### International statements and local merchants
+## [Download Pocket Perks 1.3.0](https://github.com/RudraRM/WalletWinsRecreation-2/releases/tag/v1.3.0)
 
-Choose the statement country before uploading. US files use USD and month-first dates. Indian and UK files use INR and GBP with day-first dates. ISO dates work across regions. Each wallet uses one currency. Start a fresh guest session to work in another currency. Check dates, amounts, unmatched credits and skipped lines before confirming. Scanned PDFs, unsupported layouts and mixed currencies need a clean export.
-
-In **Rewards → Merchants**, **All categories** includes every imported merchant in the date range, even when net spend or estimated savings are zero. Discounts are estimates. **Compare City** accepts a city, US ZIP, Indian PIN or UK postcode. Choose a category and radius, then select mapped businesses and enter current prices. Distances are straight-line estimates from the search center. Streaming and online shopping show related physical stores or pickup points.
-
-Search needs internet. Location lookups use Zippopotam.us, Postcodes.io, [India Pincode API by Aniket Thapa](https://aniket-thapa.github.io/india-pincode-api/) ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)) and Open-Meteo / GeoNames. Check service terms before commercial deployment. Only location and category filters are sent to Overpass. Listings come from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Coverage varies. Google Maps opens only on request. No statement rows go to the search providers.
-
-### New in 1.2.0
-
-The dashboard has three tabs. **Overview** keeps the category breakdown, **Rewards** brings together the comparison tools, and **Manage** updates your saved data and rates.
-
-- **Current card** lists purchases and refunds by date. Choose a debit or credit card to see its estimated rewards. New debit cards start at 0%. Enter your actual rates during import or edit them in Manage. Statements generally omit posted rewards.
-- **Other cards** shows what each purchase earned, the best card in your wallet, and the difference. Each comparison uses the limits available on that date. Switching several purchases could use up the same limit. Compare individual purchases and review optimization tips here.
-- **Merchants** estimates savings on net spend by merchant and category. Replace the example 3% with a discount you found. Compare real prices manually or search OpenStreetMap for nearby alternatives. No live offers are implied.
-
-## Download Pocket Perks · 1.2.0 preview
-
-The links below are the earlier 1.2.0 build. Find the international update in the latest successful [desktop build](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml).
-
-Sign in to GitHub, choose your computer below, and unzip the download. No terminal or Node.js installation is needed.
+Choose your computer and extract the ZIP. No GitHub account, terminal or Node.js installation is required.
 
 | Computer | Download ZIP | How to open |
 | --- | --- | --- |
-| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51669858741/artifacts/17801917557) | Open the ARM64 disk image (`.dmg`). |
-| 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51669858741/artifacts/17802389281) | Open the Intel disk image (`.dmg`). |
-| 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51669858741/artifacts/17801134247) | Double-click the portable `.exe`. |
-| 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51669858741/artifacts/17802520954) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
+| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.3.0/Pocket-Perks-1.3.0-macOS-arm64.zip) | Open the ARM64 disk image (`.dmg`). |
+| 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.3.0/Pocket-Perks-1.3.0-macOS-x64.zip) | Open the Intel disk image (`.dmg`). |
+| 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.3.0/Pocket-Perks-1.3.0-Windows-x64.zip) | Double-click the portable `.exe`. |
+| 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.3.0/Pocket-Perks-1.3.0-Linux-x64.zip) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
+
+[Release notes and all downloads](https://github.com/RudraRM/WalletWinsRecreation-2/releases/tag/v1.3.0) · [SHA-256 checksums](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.3.0/SHA256SUMS.txt)
+
+### New in 1.3.0
+
+- **Rewards → Purchase breakdown** brings card comparisons and merchant estimates together. Filter by category to update the table and stacked bar chart.
+- **Randomize colors** switches between seven palettes. Use **Reset colors** to restore the original colors.
+- **Maximum missed** adds the best estimated card gain and the largest extra merchant reward entered per purchase. These estimates assume the offers combine. Card caps, eligibility and refunds can reduce the actual amount. Merchant estimates last for the dashboard session.
+- **More reward tools** includes Compare City and spending tips. Search by city, ZIP, PIN or UK postcode and enter prices yourself. Streaming and online shopping show related physical locations.
+
+Choose the statement country before uploading. US files use USD and month-first dates. Indian and UK files use INR and GBP with day-first dates. ISO dates work across regions. Each wallet uses one currency. Start a fresh guest session to work in another currency. Check dates, amounts, unmatched credits and skipped lines before confirming. Scanned PDFs, unsupported layouts and mixed currencies need a clean export.
+
+Search needs internet. Location lookups use Zippopotam.us, Postcodes.io, [India Pincode API by Aniket Thapa](https://aniket-thapa.github.io/india-pincode-api/) ([CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)) and Open-Meteo / GeoNames. Check service terms before commercial deployment. Only location and category filters are sent to Overpass. Listings come from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Coverage varies. Google Maps opens only on request. No statement rows go to the search providers.
 
 ### Run directly from a Mac disk image
 
-**Replacing an older Mac preview?** Eject the old disk first. The ZIP filenames are the same across versions. Extract the new ZIP into a fresh folder so you can identify the right disk image.
+**Replacing an older Mac preview?** Eject the old disk first. Extract the new ZIP into a fresh folder so you can identify the right disk image.
 
 1. Check **Apple menu → About This Mac**. Choose Apple silicon for an M-series chip or Intel for an Intel processor.
 2. Double-click the extracted **.dmg**. If a window doesn't appear, open the mounted disk under **Locations** in Finder.
 3. Double-click **Pocket Perks** inside that window. You can try it without copying it to Applications. Keep the disk mounted while using the app.
 4. Quit Pocket Perks before ejecting the disk. For regular use, drag Pocket Perks into **Applications** before ejecting.
 
-The [1.2.0 build](https://github.com/RudraRM/WalletWinsRecreation-2/actions/runs/51669858741) downloads expire on March 24, 2027. For newer builds, open a successful [Pocket Perks Desktop run](https://github.com/RudraRM/WalletWinsRecreation-2/actions/workflows/desktop-release.yml) and select your platform under **Artifacts**, or check [published releases](https://github.com/RudraRM/WalletWinsRecreation-2/releases).
 
 Mac previews use ad hoc signatures to verify bundle integrity. They lack Developer ID signing and Apple notarization. If macOS reports that the app is damaged, do not bypass the warning. Eject the disk and check for a newer verified build. The operating system may block them. Use sample statements for testing. Guest mode works offline and resets on refresh or quit. Account sign-in requires internet. Confirmed account records are stored in a local PGlite database under the app's user data folder, separate from web and other device records. They persist after sign-out and are not encrypted by Pocket Perks.
 
@@ -46,7 +40,7 @@ Mac previews use ad hoc signatures to verify bundle integrity. They lack Develop
 
 Run `npm ci` at the repository root, then `npm run desktop` to launch or `npm run desktop:package` to create an installer in `desktop/release`. The desktop build uses only the public Supabase URL and publishable key from the environment or local configuration. Without those settings, guest mode still works. Configure the Supabase Site URL to point to a trusted hosted HTTPS login page for confirmation and password reset emails. After using an email link, sign in again in the desktop app.
 
-The desktop workflow runs on this feature branch, pull requests, main, manual dispatch and version tags. Pushing a v-prefixed version tag creates a draft release after successful builds. Review and test the files before publication.
+The desktop workflow runs on selected branches, pull requests, main, manual dispatch and version tags. Pushing a v-prefixed version tag creates a draft release after successful builds. Review and test the files before publication.
 
 ### Features
 
