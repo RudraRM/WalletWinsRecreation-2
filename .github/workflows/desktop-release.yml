@@ -82,3 +82,61 @@ jobs:
       - run: gh release create "$GITHUB_REF_NAME" installers/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
+  publish-130:
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+      github.event.before == '2cd71177b00d480bde418f67de171551af6775ef' &&
+      github.event.head_commit.message == 'Release Pocket Perks 1.3.0'
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: packages
+          pattern: Pocket-Perks-*
+      - name: Package the four platform ZIPs
+        run: |
+          set -euo pipefail
+          mkdir release
+          for platform in macOS-arm64 macOS-x64 Windows-x64 Linux-x64; do
+            files=(packages/Pocket-Perks-"$platform"/*)
+            test "${#files[@]}" -eq 1
+            test -s "${files[0]}"
+            [[ "${files[0]}" == *1.3.0* ]]
+            if [[ "$platform" == Linux-* ]]; then chmod +x "${files[0]}"; fi
+            zip -j -1 "release/Pocket-Perks-1.3.0-$platform.zip" "${files[0]}"
+            unzip -tq "release/Pocket-Perks-1.3.0-$platform.zip"
+          done
+          cd release
+          sha256sum *.zip > SHA256SUMS.txt
+      - name: Publish version 1.3.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          tag=v1.3.0
+          if gh release view "$tag" >/dev/null 2>&1; then
+            test "$(gh release view "$tag" --json targetCommitish -q .targetCommitish)" = "$GITHUB_SHA"
+            if [[ "$(gh release view "$tag" --json isDraft -q .isDraft)" == true ]]; then
+              gh release upload "$tag" release/* --clobber
+            else
+              exit 0
+            fi
+          else
+            gh release create "$tag" release/* --draft --target "$GITHUB_SHA" --title 'Pocket Perks 1.3.0' --notes 'The Rewards dashboard combines a purchase breakdown, card comparisons, editable merchant estimates and a stacked chart. Use Randomize colors or Reset colors to change the palette. Includes regional statement support for the US, India and UK. Download the ZIP for your platform, then extract it. Mac builds are ad hoc signed and are not Apple notarized.'
+          fi
+          gh release edit "$tag" --draft=false --latest
+      - name: Verify anonymous ZIP downloads
+        run: |
+          set -euo pipefail
+          mkdir verify
+          cd verify
+          for f in ../release/*.zip; do
+            name=$(basename "$f")
+            curl -fLsS --retry 4 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.3.0/$name" -o "$name"
+            unzip -tq "$name"
+          done
+          sha256sum --check ../release/SHA256SUMS.txt

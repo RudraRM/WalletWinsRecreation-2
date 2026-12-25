@@ -1,4 +1,4 @@
-import { Rewards, type Section } from "@/components/rewards";
+import { Rewards } from "@/components/rewards";
 import { RangeControls, LedgerManager } from "@/components/ledger-controls";
 import { useLedger, useRange } from "@/lib/ledger";
 import { summary as makeSummary } from "@shared/ledger";
@@ -16,12 +16,18 @@ import type { DashboardSummary, CreditCard, RewardCategory, Transaction } from "
 
 export default function Dashboard() {
   const [tab,setTab] = useState("Overview");
-  const [section,setSection] = useState<Section>("Current card");
+  const [palette,setPalette] = useState(0);
+  const [offers,setOffers] = useState<Record<string,[number,number]>>({});
   const tabs = ["Overview","Rewards","Manage"];
   const reduceMotion = useReducedMotion();
   const ledger=useLedger();
   const range=useRange(ledger.data);
   const summary=ledger.data?makeSummary(range.state):undefined;
+  if(summary && tab==="Rewards") {
+    for(const row of range.state.transactions) {
+      if(row.amount>0 && offers[row.id]) summary.missedRewards+=Math.max(...offers[row.id]);
+    }
+  }
   const cards=ledger.data?range.state.cards:undefined;
   const transactions=ledger.data?range.state.transactions as unknown as Transaction[]:undefined;
   const summaryLoading=ledger.isLoading, cardsLoading=ledger.isLoading, categoriesLoading=ledger.isLoading, transactionsLoading=ledger.isLoading;
@@ -65,19 +71,18 @@ export default function Dashboard() {
           </div>
         ) : (
           <>
-            <SummaryCards summary={summary} isLoading={summaryLoading} onSelect={value => {
-              setSection(value==="Optimize"?"Other cards":"Current card");
+            <SummaryCards summary={summary} isLoading={summaryLoading} onSelect={() => {
               setTab("Rewards");
               requestAnimationFrame(() => document.getElementById("dashboard-tabs")?.scrollIntoView({block:"start"}));
             }} />
-            <Tabs value={tab} onValueChange={value=>{setTab(value);setSection("Current card");}} id="dashboard-tabs">
+            <Tabs value={tab} onValueChange={setTab} id="dashboard-tabs">
               <TabsList aria-label="Dashboard views" className="grid h-auto grid-cols-3 rounded-xl">
                 {tabs.map(name => <TabsTrigger key={name} value={name} className="rounded-lg px-1 py-3 text-xs sm:text-sm">{name}</TabsTrigger>)}
               </TabsList>
               <TabsContent value={tab} key={tab} className="mt-5">
               <DashboardMotion>
               {tab === "Manage" && <><h2 className="text-xl font-bold">Manage your data</h2><LedgerManager/></>}
-              {tab === "Rewards" && ledger.data && <Rewards all={ledger.data} view={range.state} section={section} onChange={setSection}/>}
+              {tab === "Rewards" && ledger.data && <Rewards all={ledger.data} view={range.state} palette={palette} setPalette={setPalette} offers={offers} setOffers={setOffers}/>}
               {tab === "Overview" && transactions && <CategoryOverview transactions={transactions} />}
             </DashboardMotion>
             </TabsContent>

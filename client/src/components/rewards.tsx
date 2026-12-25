@@ -1,115 +1,104 @@
-import { formatCurrency } from "@/lib/money";
-import { useState } from "react";
-import { merchantOffers, rewardComparisons } from "@shared/comparison";
-import type { Ledger } from "@shared/ledger";
-import { CompareCards, Nearby, CategoryChart } from "./insights";
-import { AnnualValue } from "./annual-value";
-import { TransactionsSection } from "./transactions-section";
-import { RewardChart } from "./reward-chart";
-import { CreditCardsSection } from "./credit-cards-section";
+import { useMemo, useState, type CSSProperties, type Dispatch, type SetStateAction } from "react";
+import { Shuffle, RotateCcw } from "lucide-react";
+import { recalculate, round, type Ledger } from "@shared/ledger";
+import { formatCurrency as money, walletCurrency } from "@/lib/money";
+import { Nearby } from "./insights";
 import { RewardFocus } from "./reward-focus";
-import { MissedOpportunities } from "./missed-opportunities";
 import type { Transaction } from "@shared/schema";
+import "./rewards.css";
 
-const sections = ["Current card", "Other cards", "Merchants"] as const;
-export type Section = typeof sections[number];
-const money = formatCurrency;
-const field = "block mt-1 w-full max-w-sm rounded-lg border bg-background p-3";
-const list = "max-h-[28rem] overflow-y-auto divide-y";
-const line = "grid gap-2 py-4 sm:grid-cols-3 sm:items-center [overflow-wrap:anywhere]";
-const note = "text-sm text-muted-foreground";
-
-function MerchantSavings({view}:{view:Ledger}) {
-  const [rate,setRate] = useState("3");
-  const [category,setCategory]=useState("");
-  const valid=rate.trim()!==""&&Number(rate)>=0&&Number(rate)<=100;
-  const offers = merchantOffers(view.transactions,valid?Number(rate):0);
-  const categories=Array.from(new Set(offers.map(o=>o.category))).sort();
-  const selected=categories.includes(category)?category:"";
-  const visible=offers.filter(o=>!selected||o.category===selected);
-  return <>
-    <section className="space-y-4 rounded-2xl border bg-card p-5">
-      <h2 className="text-xl font-bold">Savings at different merchants</h2>
-      <p className={note}>Try a discount from a competing store or a cashback portal. The starting rate is an example. Check eligibility and activate the offer before shopping.</p>
-      <label className="block text-sm font-medium">Example discount (%)
-        <input className={field} type="number" min="0" max="100" step="0.01" value={rate} onChange={e=>setRate(e.target.value)}/>
-      </label>
-      <label className="block text-sm font-medium">Spending category
-        <select className={field} value={selected} onChange={e=>setCategory(e.target.value)}>
-          <option value="">All categories ({offers.length})</option>
-          {categories.map(c=><option key={c}>{c}</option>)}
+const palettes = [
+  ["Forest",151,43],["Ocean",209,28],["Orchid",272,166],
+  ["Berry",337,211],["Copper",24,252],["Lagoon",181,325],["Indigo",238,78]
+] as const;
+type Offers=Record<string,[number,number]>;
+interface Props {
+  all:Ledger;view:Ledger;palette:number;setPalette:(p:number)=>void;
+  offers:Offers;setOffers:Dispatch<SetStateAction<Offers>>;
+}
+const size=25;
+export function Rewards({all,view,palette,setPalette,offers,setOffers}:Props){
+  const [category,select]=useState("");
+  const [page,go]=useState(0);
+  const [name,hue,accent]=palettes[palette];
+  const choices=Array.from(new Set(view.transactions.map(t=>t.category))).sort();
+  const selected=choices.includes(category)?category:"";
+  const quotes=useMemo(()=>{
+    const result=new Map<string,Map<string,number>>();
+    const copy=structuredClone(all);
+    recalculate(copy,(t,c,reward)=>{
+      if(!result.has(t.id))result.set(t.id,new Map());
+      result.get(t.id)!.set(c.id,reward);
+    });
+    return result;
+  },[all]);
+  const rows=view.transactions.filter(t=>!selected||t.category===selected).map(t=>{
+    const cardValues=view.cards.map(c=>Math.max(0,round((quotes.get(t.id)?.get(c.id)??0)-t.rewardsEarned))*(t.amount>0?1:0));
+    const issuer=Math.max(0,...cardValues);
+    const prices=t.amount>0?(offers[t.id]??[0,0]):[0,0];
+    const merchant=Math.max(...prices);
+    const missed=round(issuer+merchant);
+    return {t,cardValues,issuer,prices,merchant,missed,total:round(t.rewardsEarned+missed)};
+  });
+  const pages=Math.max(1,Math.ceil(rows.length/size));
+  const index=Math.min(page,pages-1);
+  const visible=rows.slice(index*size,(index+1)*size);
+  const peak=Math.max(.01,...visible.map(r=>Math.max(0,r.total)));
+  const sum=(fn:(r:typeof rows[number])=>number)=>money(round(rows.reduce((s,r)=>s+fn(r),0)));
+  function update(id:string,i:number,n:number){
+    setOffers(old=>{
+      const pair:[number,number]=[...(old[id]??[0,0])];
+      pair[i]=Number.isFinite(n)?round(Math.min(999999.99,Math.max(0,n))):0;
+      return {...old,[id]:pair};
+    });
+  }
+  return <div className="pp-rewards space-y-5" style={{"--a":hue,"--b":accent} as CSSProperties}>
+    <section className="pp-panel" data-testid="purchase-breakdown" data-color={name}>
+      <div className="pp-toolbar">
+        <h2 className="text-xl font-bold mr-auto">Purchase breakdown</h2>
+        <select aria-label="Reward category" value={selected} onChange={e=>{select(e.target.value);go(0)}}>
+          <option value="">All categories</option>{choices.map(c=><option key={c}>{c}</option>)}
         </select>
-      </label>
-      {!valid&&<p role="alert">Enter a percentage from 0 to 100.</p>}
-      <ul className={list}>{visible.map(o=><li className={line} key={JSON.stringify([o.merchant,o.category])}>
-        <div><strong>{o.merchant}</strong><p className={note}>{o.category} · {money(o.spend)} net spend</p></div>
-        <span className="text-sm">{o.spend<=0?"No positive net spend":valid?"Target price · "+money(o.spend-o.savings):"Estimate unavailable"}</span>
-        <strong className="text-primary sm:text-right">{valid?"Save "+money(o.savings):"—"}</strong>
-      </li>)}</ul>
-      {!offers.length && <p>No merchants in this period.</p>}
+        <button onClick={()=>setPalette((palette+1+Math.floor(Math.random()*(palettes.length-1)))%palettes.length)}>
+          <Shuffle size={16}/>Randomize colors</button>
+        <button aria-label="Reset colors" title="Reset colors" onClick={()=>setPalette(0)}><RotateCcw size={16}/></button>
+        <span className="sr-only" aria-live="polite">{name} palette</span>
+      </div>
+      <div className="overflow-x-auto" tabIndex={0}>
+        <table aria-label="Rewards by purchase">
+          <thead><tr><th colSpan={5}>Purchase details</th><th className="issuer" colSpan={view.cards.length+1}>Card issuers</th><th className="seller" colSpan={4}>Merchants</th></tr>
+            <tr><th>Category</th><th>Merchant</th><th>Expense</th><th>Rewards<br/>earned</th><th>Maximum<br/>missed</th>
+            {view.cards.map(c=><th key={c.id} className="issuer">{c.name}</th>)}<th className="issuer">Issuer<br/>maximum</th>
+            <th className="seller">Current</th><th className="seller">Merchant 1</th><th className="seller">Merchant 2</th><th className="seller">Merchant<br/>maximum</th></tr></thead>
+          <tbody>{visible.map(({t,cardValues,issuer,merchant,prices,missed})=><tr key={t.id}>
+            <td>{t.category}</td><td><strong>{t.merchant}</strong><small>{t.date.slice(0,10)}</small></td><td>{money(t.amount)}</td>
+            <td>{t.refundPending?"Pending":money(t.rewardsEarned)}</td><td><strong>{money(missed)}</strong></td>
+            {view.cards.map((c,i)=><td className="issuer" key={c.id}><span className={issuer>0&&cardValues[i]===issuer?"best":""}>{money(cardValues[i])}</span>{c.id===t.cardId&&<small>Current</small>}</td>)}
+            <td className="issuer maximum">{money(issuer)}</td><td className="seller">{money(0)}</td>
+            {prices.map((n,i)=><td className="seller" key={i}>{t.amount>0?<input type="number" min="0" max="999999.99" step=".01" placeholder="0.00" aria-label={"Merchant "+(i+1)+" extra for "+t.merchant} defaultValue={n||""}
+              onChange={e=>update(t.id,i,e.target.valueAsNumber)} onBlur={e=>{e.target.value=n?n.toFixed(2):""}}/>:"—"}</td>)}
+            <td className="seller maximum">{money(merchant)}</td>
+          </tr>)}</tbody>
+          <tfoot><tr><td colSpan={2}>Total · {rows.length}</td><td>{sum(r=>r.t.amount)}</td><td>{sum(r=>r.t.rewardsEarned)}</td><td>{sum(r=>r.missed)}</td>
+            {view.cards.map((c,i)=><td className="issuer" key={c.id}>{sum(r=>r.cardValues[i])}</td>)}
+            <td className="issuer">{sum(r=>r.issuer)}</td><td className="seller">{money(0)}</td>
+            {[0,1].map(i=><td className="seller" key={i}>{sum(r=>r.prices[i])}</td>)}<td className="seller">{sum(r=>r.merchant)}</td></tr></tfoot>
+        </table>
+      </div>
+      {pages>1&&<div className="pp-toolbar"><button disabled={!index} onClick={()=>go(index-1)}>Previous</button>Page {index+1} of {pages}<button disabled={index===pages-1} onClick={()=>go(index+1)}>Next</button></div>}
+      <p className="p-5 text-sm text-muted-foreground">Enter extra rewards in {walletCurrency()} for two alternative merchants. Maximum missed adds the best card gain and merchant gain per purchase, assuming they combine. Card limits and refunds may reduce actual savings. Merchant estimates last for this dashboard session.</p>
     </section>
-    <Nearby/>
-  </>;
-}
-
-function CardSavings({all,view}:{all:Ledger;view:Ledger}) {
-  const rows = rewardComparisons(view);
-  const transactions = view.transactions as unknown as Transaction[];
-  return <>
-    <section className="space-y-3 rounded-2xl border bg-card p-5">
-      <h2 className="text-xl font-bold">Rewards savings on other cards</h2>
-      <p className={note}>Each purchase is compared independently using the remaining monthly limits at that time. Estimates exclude later refunds and may not all be achievable together.</p>
-      {view.cards.length<2 ? <p>Import a second card to compare rewards.</p> : !rows.length ? <p>No purchases in this period.</p> :
-        <ul className={list}>{rows.map(({purchase:t,used,best,potential,missed})=><li key={t.id} className={line}>
-          <div><strong>{t.merchant} · {money(t.amount)}</strong><p className={note}>{t.category} · {t.date.slice(0,10)}</p></div>
-          <div className="text-sm">{used.name} earned {money(t.rewardsEarned)}<p className="font-medium">{best.name} could earn {money(potential)}</p></div>
-          <strong className="text-primary sm:text-right">{missed ? money(missed)+" missed":"Best rate used"}</strong>
-        </li>)}</ul>}
+    <section className="pp-panel p-5 space-y-5" data-testid="comparison-chart">
+      <h2 className="text-xl font-bold">Rewards by purchase</h2>
+      {!visible.length&&<p>No transactions for this selection.</p>}
+      {visible.map(({t,issuer,merchant,total})=><div key={t.id}>
+        <div className="flex justify-between gap-3 mb-2"><b>{t.merchant} · {t.category}</b><strong>{money(total)}</strong></div>
+        <div className="flex h-5 overflow-hidden rounded-md bg-muted" aria-hidden="true">{[t.rewardsEarned,issuer,merchant].map((n,i)=><i key={i} className={"tone"+i} style={{width:Math.max(0,n)/peak*100+"%"}}/>)}</div>
+        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">{["Earned","Missed on card","Missed at merchant"].map((label,i)=><span key={i}><i className={"tone"+i}/>{label} {money([t.rewardsEarned,issuer,merchant][i])}</span>)}</div>
+      </div>)}
     </section>
-    <CompareCards all={all} view={view}/>
-    <MissedOpportunities transactions={transactions} cards={view.cards} isLoading={false}/>
-    {!!transactions.length && <RewardFocus transactions={transactions} cards={view.cards}/>}
-  </>;
-}
-
-function CurrentCard({view}:{view:Ledger}) {
-  const [selected,select] = useState("");
-  const card = view.cards.find(c=>c.id===selected) ?? view.cards[0];
-  const rows = view.transactions.filter(t=>t.cardId===card?.id).sort((a,b)=>b.date.localeCompare(a.date));
-  return <>
-    <section className="space-y-4 rounded-2xl border bg-card p-5">
-      <h2 className="text-xl font-bold">Current card expenses</h2>
-      <label className="block text-sm font-medium">Debit or credit card
-        <select className={field} value={card?.id ?? ""} onChange={e=>select(e.target.value)}>
-          {view.cards.map(c=><option key={c.id} value={c.id}>{c.name} · {c.cardType}</option>)}
-        </select>
-      </label>
-      <p className={note}>Rewards are estimated from your saved rates. Check your statement for posted amounts.</p>
-      <ul className={list}>{rows.map(t=><li key={t.id} className={line}>
-        <div><strong>{t.merchant}</strong><p className={note}>{t.date.slice(0,10)} · {t.category}</p></div>
-        <div>{money(t.amount)} <span className={note}>on {card.name}</span></div>
-        <strong className="text-primary sm:text-right">{t.refundPending?"Refund pending":money(t.rewardsEarned)+" rewards"}</strong>
-      </li>)}</ul>
-      {!rows.length && <p>No transactions on this card in this period.</p>}
-    </section>
-    <h2 className="text-xl font-bold">All cards</h2>
-    <CategoryChart view={view}/>
-    <AnnualValue/>
-    <div className={view.cards.length===1?"dashboard-pair single-card":"dashboard-pair"}>
-      <RewardChart cards={view.cards} isLoading={false}/>
-      <CreditCardsSection cards={view.cards} categories={view.categories} isLoading={false}/>
-    </div>
-    <TransactionsSection transactions={view.transactions as unknown as Transaction[]} cards={view.cards} isLoading={false}/>
-  </>;
-}
-
-interface Props { all:Ledger; view:Ledger; section:Section; onChange:(section:Section)=>void }
-export function Rewards({all,view,section,onChange}:Props) {
-  return <>
-    <div role="group" aria-label="Rewards views" className="grid grid-cols-3 gap-1 rounded-xl border bg-card p-1">
-      {sections.map(name=><button key={name} aria-pressed={name===section} onClick={()=>onChange(name)}
-        className="rounded-lg px-1 py-3 text-xs font-semibold aria-pressed:bg-primary aria-pressed:text-primary-foreground sm:text-sm">{name}</button>)}
-    </div>
-    {section==="Current card" ? <CurrentCard view={view}/> : section==="Other cards" ? <CardSavings all={all} view={view}/> : <MerchantSavings view={view}/>}
-  </>;
+    <details className="pp-panel p-5"><summary className="font-bold cursor-pointer">More reward tools</summary>
+      <div className="mt-4 space-y-4"><Nearby/>{!!view.transactions.length&&<RewardFocus transactions={view.transactions as unknown as Transaction[]} cards={view.cards}/>}</div>
+    </details>
+  </div>;
 }

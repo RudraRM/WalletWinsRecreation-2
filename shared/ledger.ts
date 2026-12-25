@@ -44,7 +44,7 @@ function refundMerchant(merchant:string) {
     .replace(/[^a-z0-9]+/g," ").trim();
 }
 
-export function recalculate(state:Ledger) {
+export function recalculate(state:Ledger, onQuote?:(purchase:Row,card:Card,reward:number)=>void) {
   const ordered = [...state.transactions].sort((a,b)=>a.date.localeCompare(b.date) || Number(a.amount<0)-Number(b.amount<0));
   const spent = new Map<string,number>();
   const allocations = new Map<string,{cardId:string;category:string;amount:number;bonus:number;rate:number;base:number;refunded:number}[]>();
@@ -93,6 +93,7 @@ export function recalculate(state:Ledger) {
     for(const other of state.cards) {
       if(other.id===own.id) continue;
       const candidate=quote(other,t);
+      onQuote?.(t,other,candidate);
       if(candidate>best) {best=candidate;t.optimalCardId=other.id;t.optimalRewards=candidate;}
     }
     t.rewardsEarned=quote(own,t,true);

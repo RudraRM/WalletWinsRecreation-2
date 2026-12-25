@@ -1,0 +1,21 @@
+.pp-rewards,.pp-panel{min-width:0;max-width:100%}
+.pp-panel{background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:21px;overflow:hidden;box-shadow:var(--shadow)}
+.pp-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:20px}
+.pp-toolbar button,.pp-toolbar select,.pp-panel td input{display:inline-flex;align-items:center;gap:8px;background:hsl(var(--background));border:1px solid hsl(var(--border));padding:10px 14px;border-radius:12px;font-size:13px;font-weight:700;max-width:100%}
+.pp-toolbar button:hover{background:hsl(var(--muted))}
+.pp-toolbar button:disabled{opacity:.4}
+.pp-panel table{width:100%;font-size:13px;font-variant-numeric:tabular-nums;text-align:right}
+.pp-panel :is(th,td){border-top:1px solid hsl(var(--border));padding:15px 13px;white-space:nowrap}
+.pp-panel small{display:block;opacity:.8}
+.pp-panel td input{width:96px;text-align:right;padding:8px}
+.pp-panel thead tr:first-child th,.pp-panel tfoot{background:hsl(var(--muted));font-weight:800}
+.pp-panel thead tr:first-child th,.pp-panel :is(th,td):nth-child(-n+2){text-align:left}
+.pp-panel thead tr:first-child th{font-size:15px}
+.pp-panel .issuer{--t:var(--a)}.pp-panel .seller{--t:var(--b)}
+.pp-panel table :is(.issuer,.seller){background:hsl(var(--t) 75% 54%/.09)}
+.pp-panel table thead tr:first-child th:is(.issuer,.seller),.pp-panel table .maximum{background:hsl(var(--t) 80% 54%/.24);font-weight:800}
+.pp-panel .best{text-decoration:underline 2px hsl(var(--a) 55% 48%);text-underline-offset:4px}
+.pp-panel .tone0{background:hsl(var(--a) 58% 28%)}.pp-panel .tone1{background:hsl(var(--a) 52% 60%)}.pp-panel .tone2{background:hsl(var(--b) 80% 60%)}
+.pp-panel span i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}
+.pp-panel b{overflow-wrap:anywhere}
+.dark .pp-panel .tone0{background:hsl(var(--a) 60% 82%)}

@@ -1,7 +1,7 @@
 {
   "name": "pocket-perks",
   "productName": "Pocket Perks",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Review spending and compare card rewards",
   "author": "RudraRM",
   "main": "main.cjs",

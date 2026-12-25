@@ -78,15 +78,17 @@ try {
     assert.deepEqual(await page.getByRole("tablist",{name:"Dashboard views"}).getByRole("tab").allTextContents(),["Overview","Rewards","Manage"]);
     await page.getByTestId("pending-refunds").waitFor();
     await page.getByRole("tab",{name:"Rewards",exact:true}).click();
-    await page.getByRole("button",{name:"Other cards",exact:true}).click();
-    await page.getByTestId("where-to-optimize").waitFor();
-    await page.getByRole("button", { name:"15%", exact:true }).click();
-    await page.getByRole("button",{name:/Starbucks.*Optional coffee/}).click();
-    for (const [label,tab] of [["Estimated rewards","Current card"],["Imported spend","Current card"],["Potential improvement","Other cards"]]) {
+    const comparison=page.getByTestId("purchase-breakdown");
+    await comparison.waitFor();
+    const original=await comparison.getAttribute("data-color");
+    await page.getByRole("button",{name:"Randomize colors"}).click();
+    assert.notEqual(await comparison.getAttribute("data-color"),original);
+    await page.getByRole("button",{name:"Reset colors"}).click();
+    assert.equal(await comparison.getAttribute("data-color"),original);
+    for(const label of ["Estimated rewards","Imported spend","Potential improvement"]) {
       await page.locator("button.metric").filter({hasText:label}).click();
-      await page.getByRole("button",{name:tab,exact:true,pressed:true}).waitFor();
+      await comparison.waitFor();
     }
-    await page.getByRole("button",{name:/Starbucks.*Optional coffee/}).waitFor();
     await page.getByRole("tab",{name:"Overview"}).click();
     await page.getByRole("combobox",{name:"Category",exact:true}).selectOption("Travel");
     assert.equal(await page.getByTestId("savings-chart").count(),0);
@@ -131,10 +133,11 @@ try {
     await checkPrivacy(page);
     await capture("dashboard");
     await page.getByRole("tab",{name:"Rewards",exact:true}).click();
-    await page.getByRole("button",{name:"Other cards",exact:true}).click();
-    await page.getByLabel("Choose a purchase").waitFor();
+    await page.getByLabel("Reward category").selectOption("Dining");
+    await page.getByLabel("Merchant 1 extra for Starbucks",{exact:true}).first().fill("2.25");
+    await page.getByTestId("comparison-chart").getByText(/2.25/).first().waitFor();
     await capture("compare");
-    await page.getByRole("button",{name:"Merchants",exact:true}).click();
+    await page.getByText("More reward tools",{exact:true}).click();
     await page.getByPlaceholder("Example: 12 oz latte").fill("Latte");
     for(const [i,name,price] of [[1,"River Coffee","6.50"],[2,"Oak Cafe","4.25"]]){
       await page.getByLabel("Place "+i,{exact:true}).fill(name);
@@ -142,9 +145,7 @@ try {
     }
     await page.getByText(/2.25 difference/).waitFor();
     await capture("nearby");
-    await page.getByRole("tab",{name:"Rewards",exact:true}).click();
-    await page.getByRole("button",{name:"Current card",exact:true}).click();
-    await page.getByText(/12-month estimate/).waitFor();
+    await page.getByText("More reward tools",{exact:true}).click();
     await capture("rewards");
     if(width===1440){
       const shot=await page.getByRole("tabpanel").locator("section").first().screenshot({type:"jpeg",quality:74});
@@ -191,7 +192,7 @@ try {
   await guest.getByText("Guest only",{exact:true}).first().waitFor();
   await guest.getByRole("link",{name:"Dashboard",exact:true}).click();
   await guest.getByRole("tab",{name:"Rewards",exact:true}).click();
-    await guest.getByRole("button",{name:"Other cards",exact:true}).click();
+  await guest.getByText("More reward tools",{exact:true}).click();
   await guest.getByRole("button",{name:/Starbucks.*Optional coffee/}).click();
   await guest.getByRole("button",{name:"Necessary purchase",exact:true}).click();
   await guest.getByText("No tips remain in this view.",{exact:false}).waitFor();
