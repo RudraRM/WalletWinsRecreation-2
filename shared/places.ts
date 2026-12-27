@@ -20,7 +20,7 @@ export const kinds:Record<Category,string[]> = {
 };
 type Point={lat:number;lon:number};
 type Element=Partial<Point>&{id:number;type:string;center?:Point;tags?:Record<string,string>};
-export type Place={name:string;address:string;url:string;km:number};
+export type Place={name:string;address:string;url:string;mapsUrl:string;km:number};
 const valid=(p:Partial<Point>):p is Point=>Number.isFinite(p.lat)&&Number.isFinite(p.lon)&&Math.abs(p.lat!)<=90&&Math.abs(p.lon!)<=180;
 export function distance(a:Point,b:Point){
   const rad=Math.PI/180;
@@ -35,7 +35,8 @@ export function nearby(origin:Point,elements:Element[],radius:number){
     const km=distance(origin,p);
     if(km>radius) continue;
     const address=["addr:housenumber","addr:street","addr:city","addr:postcode"].map(k=>t[k]).filter(Boolean).join(" ");
-    result.push({name,address,km,url:"https://www.openstreetmap.org/"+e.type+"/"+e.id});
+    const mapsUrl="https://maps.google.com/?q="+p.lat+","+p.lon;
+    result.push({name,address,km,mapsUrl,url:"https://www.openstreetmap.org/"+e.type+"/"+e.id});
   }
   const seen=new Set<string>();
   return result.sort((a,b)=>a.km-b.km).filter(place=>{

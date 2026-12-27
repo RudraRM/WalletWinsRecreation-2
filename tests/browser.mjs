@@ -134,10 +134,28 @@ try {
     await capture("dashboard");
     await page.getByRole("tab",{name:"Rewards",exact:true}).click();
     await page.getByLabel("Reward category").selectOption("Dining");
+    const chart=page.getByTestId("comparison-chart");
+    const beforeMerchantEdit=await chart.innerText();
+    assert.ok(!beforeMerchantEdit.includes("Missed at merchant"));
     await page.getByLabel("Merchant 1 extra for Starbucks",{exact:true}).first().fill("2.25");
-    await page.getByTestId("comparison-chart").getByText(/2.25/).first().waitFor();
+    await page.getByTestId("purchase-breakdown").getByText("$2.25",{exact:true}).first().waitFor();
+    assert.equal(await chart.innerText(),beforeMerchantEdit);
     await capture("compare");
     await page.getByText("More reward tools",{exact:true}).click();
+    if(width===1440){
+      await page.route("https://api.zippopotam.us/**", route=>route.fulfill({json:{places:[{"place name":"Test","latitude":"33.1","longitude":"-96.7"}]}}));
+      await page.route("https://overpass.openstreetmap.fr/**",route=>route.fulfill({json:{elements:[
+        {type:"node",id:1,lat:33.101,lon:-96.701,tags:{name:"One"}},
+        {type:"way",id:2,center:{lat:33.102,lon:-96.702},tags:{name:"Two"}}
+      ]}}));
+      await page.getByLabel("City or ZIP code").fill("75070");
+      await page.getByRole("button",{name:"Find nearby places"}).click();
+      for(const [name,pin] of [["One","33.101,-96.701"],["Two","33.102,-96.702"]]){
+        const link=page.getByRole("link",{name:"Open "+name+" in Google Maps"});
+        assert.equal(await link.getAttribute("href"),"https://maps.google.com/?q="+pin);
+        assert.equal(await link.getAttribute("target"),"_blank");
+      }
+    }
     await page.getByPlaceholder("Example: 12 oz latte").fill("Latte");
     for(const [i,name,price] of [[1,"River Coffee","6.50"],[2,"Oak Cafe","4.25"]]){
       await page.getByLabel("Place "+i,{exact:true}).fill(name);

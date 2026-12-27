@@ -120,8 +120,10 @@ export function Nearby(){
       href={"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(({Gas:"Fuel stations",Other:"Shops",General:"Department stores",Transit:"Transit stations",Delivery:"Delivery services",Streaming:"Media stores","Online Shopping":"Parcel pickup points",Travel:"Hotels",Drugstores:"Pharmacies"} as Partial<Record<typeof kind,string>>)[kind]??kind)+encodeURIComponent(" near "+area.trim()+", "+info.name)}>
       Search this area on Google Maps ↗</a>}
     <ul className="max-h-80 divide-y overflow-auto">{results.map(place=><li className="flex flex-wrap items-center justify-between gap-2 py-3" key={place.url}>
-      <div className="min-w-0 break-words"><a target="_blank" rel="noreferrer" href={place.url} className="font-semibold underline">{place.name} ↗</a>
+      <div className="min-w-0 break-words"><a target="_blank" rel="noreferrer" href={place.mapsUrl} className="font-semibold underline">{place.name} ↗</a>
       <p className="text-sm text-muted-foreground">{place.km.toFixed(2)} km · {place.address||"View on map"}</p></div>
+      <a className="ml-auto rounded-full border px-4 py-2 text-sm font-semibold" href={place.mapsUrl}
+        target="_blank" rel="noopener noreferrer" aria-label={"Open "+place.name+" in Google Maps"}>Open in Google Maps ↗</a>
       <button className="rounded-full border px-4 py-2 text-sm" onClick={()=>add(place)}>Add to comparison</button>
     </li>)}</ul>
     <label className="block">Same item and size, grade or dates<input className={field} placeholder="Example: 12 oz latte" value={item} onChange={e=>setItem(e.target.value)}/></label>

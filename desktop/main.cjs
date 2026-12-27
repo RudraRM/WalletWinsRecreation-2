@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, session } = require("electron");
+const { app, BrowserWindow, dialog, session, shell } = require("electron");
 const path = require("node:path");
 const { randomUUID } = require("node:crypto");
 const config = require("./generated/public.json");
@@ -52,7 +52,21 @@ async function launch() {
     backgroundColor: "#103d32", icon: path.join(__dirname, "generated/icon.png"),
     webPreferences: {session: browser, sandbox:true, contextIsolation:true, nodeIntegration:false}
   });
-  win.webContents.setWindowOpenHandler(() => ({action:"deny"}));
+  win.webContents.setWindowOpenHandler(({url}) => {
+    // Keep outside navigation out of the app. Only hand Maps links to the OS.
+    if (URL.canParse(url)) {
+      const target = new URL(url);
+      const pin = target.origin === "https://maps.google.com" && target.pathname === "/"
+        && /^\?q=-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/.test(target.search);
+      const area = target.origin === "https://www.google.com" && target.pathname === "/maps/search/"
+        && target.searchParams.get("api") === "1" && target.searchParams.has("query")
+        && [...target.searchParams.keys()].every(key=>key==="api" || key==="query");
+      if ((pin || area) && !target.username && !target.password && !target.hash) {
+        shell.openExternal(target.href).catch(()=>dialog.showErrorBox("Pocket Perks","Could not open Google Maps in your browser."));
+      }
+    }
+    return {action:"deny"};
+  });
   win.webContents.on("will-navigate", (event, url) => {
     if (new URL(url).origin !== origin) event.preventDefault();
   });

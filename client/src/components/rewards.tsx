@@ -38,12 +38,12 @@ export function Rewards({all,view,palette,setPalette,offers,setOffers}:Props){
     const prices=t.amount>0?(offers[t.id]??[0,0]):[0,0];
     const merchant=Math.max(...prices);
     const missed=round(issuer+merchant);
-    return {t,cardValues,issuer,prices,merchant,missed,total:round(t.rewardsEarned+missed)};
+    return {t,cardValues,issuer,prices,merchant,missed,cardTotal:round(t.rewardsEarned+issuer)};
   });
   const pages=Math.max(1,Math.ceil(rows.length/size));
   const index=Math.min(page,pages-1);
   const visible=rows.slice(index*size,(index+1)*size);
-  const peak=Math.max(.01,...visible.map(r=>Math.max(0,r.total)));
+  const peak=Math.max(.01,...visible.map(r=>Math.max(0,r.cardTotal)));
   const sum=(fn:(r:typeof rows[number])=>number)=>money(round(rows.reduce((s,r)=>s+fn(r),0)));
   function update(id:string,i:number,n:number){
     setOffers(old=>{
@@ -89,12 +89,12 @@ export function Rewards({all,view,palette,setPalette,offers,setOffers}:Props){
       <p className="p-5 text-sm text-muted-foreground">Enter extra rewards in {walletCurrency()} for two alternative merchants. Maximum missed adds the best card gain and merchant gain per purchase, assuming they combine. Card limits and refunds may reduce actual savings. Merchant estimates last for this dashboard session.</p>
     </section>
     <section className="pp-panel p-5 space-y-5" data-testid="comparison-chart">
-      <h2 className="text-xl font-bold">Rewards by purchase</h2>
+      <h2 className="text-xl font-bold">Card rewards by purchase</h2>
       {!visible.length&&<p>No transactions for this selection.</p>}
-      {visible.map(({t,issuer,merchant,total})=><div key={t.id}>
-        <div className="flex justify-between gap-3 mb-2"><b>{t.merchant} · {t.category}</b><strong>{money(total)}</strong></div>
-        <div className="flex h-5 overflow-hidden rounded-md bg-muted" aria-hidden="true">{[t.rewardsEarned,issuer,merchant].map((n,i)=><i key={i} className={"tone"+i} style={{width:Math.max(0,n)/peak*100+"%"}}/>)}</div>
-        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">{["Earned","Missed on card","Missed at merchant"].map((label,i)=><span key={i}><i className={"tone"+i}/>{label} {money([t.rewardsEarned,issuer,merchant][i])}</span>)}</div>
+      {visible.map(({t,issuer,cardTotal})=><div key={t.id}>
+        <div className="flex justify-between gap-3 mb-2"><b>{t.merchant} · {t.category}</b><strong>{money(cardTotal)}</strong></div>
+        <div className="flex h-5 overflow-hidden rounded-md bg-muted" aria-hidden="true">{[t.rewardsEarned,issuer].map((n,i)=><i key={i} className={"tone"+i} style={{width:Math.max(0,n)/peak*100+"%"}}/>)}</div>
+        <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">{["Earned","Missed on card"].map((label,i)=><span key={i}><i className={"tone"+i}/>{label} {money([t.rewardsEarned,issuer][i])}</span>)}</div>
       </div>)}
     </section>
     <details className="pp-panel p-5"><summary className="font-bold cursor-pointer">More reward tools</summary>
