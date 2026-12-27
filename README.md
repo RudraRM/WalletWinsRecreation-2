@@ -1,19 +1,24 @@
 # Pocket Perks
 
-## [Download Pocket Perks 1.3.0](https://github.com/RudraRM/WalletWinsRecreation-2/releases/tag/v1.3.0)
+## [Download Pocket Perks 1.4.0](https://github.com/RudraRM/WalletWinsRecreation-2/releases/tag/v1.4.0)
 
-Choose your computer and extract the ZIP. No GitHub account, terminal or Node.js installation is required.
+Click your computer’s download link to download its ZIP directly from GitHub Releases. Extract the ZIP before opening the app. No GitHub account, terminal or Node.js installation is required.
 
 | Computer | Download ZIP | How to open |
 | --- | --- | --- |
-| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.3.0/Pocket-Perks-1.3.0-macOS-arm64.zip) | Open the ARM64 disk image (`.dmg`). |
-| 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.3.0/Pocket-Perks-1.3.0-macOS-x64.zip) | Open the Intel disk image (`.dmg`). |
-| 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.3.0/Pocket-Perks-1.3.0-Windows-x64.zip) | Double-click the portable `.exe`. |
-| 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.3.0/Pocket-Perks-1.3.0-Linux-x64.zip) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
+| 🍎 Mac with Apple silicon (M series) | [Download for Apple silicon](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.4.0/Pocket-Perks-1.4.0-macOS-arm64.zip) | Open the ARM64 disk image (`.dmg`). |
+| 🍎 Mac with Intel | [Download for Intel Mac](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.4.0/Pocket-Perks-1.4.0-macOS-x64.zip) | Open the Intel disk image (`.dmg`). |
+| 🪟 Windows x64 | [Download for Windows](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.4.0/Pocket-Perks-1.4.0-Windows-x64.zip) | Double-click the portable `.exe`. |
+| 🐧 Linux x64 | [Download for Linux](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.4.0/Pocket-Perks-1.4.0-Linux-x64.zip) | Allow execution in file properties and open the `.AppImage`. Some distributions require FUSE. |
 
-[Release notes and all downloads](https://github.com/RudraRM/WalletWinsRecreation-2/releases/tag/v1.3.0) · [SHA-256 checksums](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.3.0/SHA256SUMS.txt)
+[Release notes and all downloads](https://github.com/RudraRM/WalletWinsRecreation-2/releases/tag/v1.4.0) · [SHA-256 checksums](https://github.com/RudraRM/WalletWinsRecreation-2/releases/download/v1.4.0/SHA256SUMS.txt)
 
-### New in 1.3.0
+### New in 1.4.0
+
+- **Card rewards by purchase** shows only earned rewards and missed card rewards. Merchant estimates still appear in the Purchase breakdown table.
+- **Open in Google Maps** opens the coordinates of the selected nearby business in your browser. Go to Rewards → More reward tools → Compare City and select Find nearby places.
+
+### Using Rewards
 
 - **Rewards → Purchase breakdown** brings card comparisons and merchant estimates together. Filter by category to update the table and stacked bar chart.
 - **Randomize colors** switches between seven palettes. Use **Reset colors** to restore the original colors.
